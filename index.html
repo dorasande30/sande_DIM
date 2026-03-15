@@ -1,0 +1,4070 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PiBot — Matemática e Esperança</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ===== VARIÁVEIS ===== */
+:root {
+  --azul: #0a1628;
+  --azul2: #0f2040;
+  --azul3: #1a3a7c;
+  --vivo: #2563eb;
+  --ciano: #06b6d4;
+  --ciano2: #67e8f9;
+  --dourado: #f59e0b;
+  --dourado2: #fde68a;
+  --amarelo: #fbbf24;
+  --verde: #10b981;
+  --roxo: #7c3aed;
+  --branco: #f0f6ff;
+  --cinza: #94a3b8;
+  --sombra: rgba(0,0,0,0.4);
+  --r: 16px;
+  --r2: 24px;
+  --f1: 'Nunito', sans-serif;
+  --f2: 'Space Mono', monospace;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:var(--f1);background:var(--azul);color:var(--branco);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;font-family:var(--f1);border:none;outline:none}
+textarea{font-family:var(--f1);border:none;outline:none}
+
+/* ===== FUNDO COM PADRÃO GEOMÉTRICO ===== */
+#bg {
+  position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(37,99,235,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(6,182,212,0.12) 0%, transparent 55%),
+    var(--azul);
+}
+#bg-pattern {
+  position:fixed;inset:0;z-index:0;opacity:0.06;
+  background-image:
+    repeating-linear-gradient(60deg, rgba(6,182,212,1) 0, rgba(6,182,212,1) 1px, transparent 0, transparent 50%),
+    repeating-linear-gradient(-60deg, rgba(6,182,212,1) 0, rgba(6,182,212,1) 1px, transparent 0, transparent 50%),
+    repeating-linear-gradient(0deg, rgba(6,182,212,1) 0, rgba(6,182,212,1) 1px, transparent 0, transparent 50%);
+  background-size: 40px 40px;
+}
+
+/* ===== ECRÃ BOAS-VINDAS ===== */
+#welcome {
+  position:fixed;inset:0;z-index:100;
+  display:flex;flex-direction:column;align-items:center;
+  padding:20px 18px 16px;overflow-y:auto;
+  background:linear-gradient(160deg,#0a1628 0%,#0f2a5c 55%,#0a1628 100%);
+  transition:opacity .5s ease, transform .5s ease;
+}
+#welcome.out{opacity:0;transform:translateY(-30px);pointer-events:none}
+
+.expo-pill {
+  background:rgba(245,158,11,.15);
+  border:1px solid rgba(245,158,11,.4);
+  border-radius:30px;
+  color:var(--dourado2);
+  font-size:.68rem;font-weight:800;
+  letter-spacing:.12em;text-transform:uppercase;
+  padding:4px 14px;margin-bottom:10px;
+  display:inline-flex;align-items:center;gap:6px;
+}
+
+.titulo {
+  text-align:center;
+  font-size:clamp(1.5rem,6.5vw,2.1rem);
+  font-weight:900;line-height:1.1;
+  letter-spacing:-.02em;margin-bottom:4px;
+}
+.titulo span{color:var(--dourado)}
+
+.subtitulo {
+  text-align:center;
+  font-size:.82rem;color:var(--ciano2);
+  font-weight:600;opacity:.85;margin-bottom:12px;
+}
+
+/* ===== AVATAR PIBOT ===== */
+#avatar-wrap {
+  position:relative;width:140px;height:140px;
+  margin:0 auto 4px;flex-shrink:0;
+}
+#pibot-svg{width:140px;height:140px;filter:drop-shadow(0 6px 20px rgba(37,99,235,.6));}
+.glow{
+  position:absolute;inset:15px;border-radius:50%;
+  background:radial-gradient(circle,rgba(6,182,212,.35) 0%,transparent 70%);
+  animation:glow 3s ease-in-out infinite;z-index:-1;
+}
+@keyframes glow{0%,100%{opacity:.5;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+
+/* Estados animação avatar */
+.idle #pibot-body{animation:idle 3.5s ease-in-out infinite}
+.thinking #pibot-body{animation:think 1.2s ease-in-out infinite}
+.talking #pibot-body{animation:talk .35s ease-in-out infinite}
+.celebrating #pibot-body{animation:celebrate .28s ease-in-out 5}
+.listening #pibot-body{animation:listen 1s ease-in-out infinite}
+
+@keyframes idle{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(4deg)}}
+@keyframes think{0%,100%{transform:rotate(-10deg) scale(.96)}50%{transform:rotate(10deg) scale(1.04)}}
+@keyframes talk{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-3px) scaleY(1.05)}}
+@keyframes celebrate{0%,100%{transform:translateY(0) rotate(0) scale(1)}50%{transform:translateY(-14px) rotate(18deg) scale(1.12)}}
+@keyframes listen{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+
+.badge-pi{
+  position:absolute;top:-8px;right:-10px;
+  background:var(--ciano);color:var(--azul);
+  border-radius:50%;width:34px;height:34px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;font-weight:900;
+  box-shadow:0 4px 12px rgba(6,182,212,.5);
+  animation:pop .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+
+/* Balão de boas-vindas */
+#speech-bubble {
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(6,182,212,.3);
+  border-radius:var(--r2);
+  padding:12px 15px;
+  max-width:330px;width:100%;
+  font-size:.84rem;line-height:1.55;
+  text-align:center;margin:0 auto 12px;
+  position:relative;
+}
+#speech-bubble::before{
+  content:'';position:absolute;top:-9px;left:50%;transform:translateX(-50%);
+  border:9px solid transparent;border-bottom-color:rgba(6,182,212,.3);border-top:0;
+}
+#speech-bubble strong{color:var(--ciano2)}
+#speech-bubble em{color:var(--dourado2);font-style:normal;font-weight:700}
+
+/* ===== BOTÕES WELCOME ===== */
+.btns-grid {
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:7px;width:100%;max-width:350px;margin:0 auto 12px;
+}
+.qbtn {
+  background:rgba(255,255,255,.055);
+  border:1px solid rgba(255,255,255,.11);
+  border-radius:12px;
+  padding:9px 11px;
+  color:var(--branco);
+  font-size:.75rem;font-weight:700;
+  transition:all .2s;
+  text-align:left;
+  display:flex;align-items:flex-start;gap:7px;line-height:1.3;
+}
+.qbtn:hover,.qbtn:active{background:rgba(37,99,235,.35);border-color:var(--ciano);transform:translateY(-1px)}
+.qbtn .ico{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.qbtn.full{grid-column:1/-1;justify-content:center;align-items:center;
+  background:linear-gradient(135deg,rgba(245,158,11,.2),rgba(245,158,11,.08));
+  border-color:rgba(245,158,11,.45);color:var(--dourado2);font-size:.8rem;
+}
+
+
+.btn-feedback {
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;max-width:290px;margin:8px auto 0;
+  background:rgba(16,185,129,.15);
+  border:1.5px solid rgba(16,185,129,.4);
+  border-radius:50px;padding:11px 26px;
+  color:#6ee7b7;font-family:var(--f1);font-size:.88rem;font-weight:800;
+  cursor:pointer;transition:all .2s;
+  text-decoration:none;display:flex;
+}
+.btn-feedback:hover,.btn-feedback:active {
+  background:rgba(16,185,129,.3);
+  border-color:var(--verde);
+  transform:translateY(-2px);
+  box-shadow:0 6px 20px rgba(16,185,129,.3);
+}
+
+.btn-comecar {
+  display:block;width:100%;max-width:290px;margin:0 auto;
+  background:linear-gradient(135deg,var(--ciano),var(--vivo));
+  border-radius:50px;padding:13px 26px;
+  color:white;font-size:.95rem;font-weight:800;
+  box-shadow:0 6px 22px rgba(6,182,212,.4);
+  transition:all .2s;letter-spacing:.02em;
+}
+.btn-comecar:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(6,182,212,.5)}
+
+/* ===== ECRÃ CHAT ===== */
+#chat {
+  position:fixed;inset:0;z-index:90;
+  display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#0a1628 0%,#0c1e47 100%);
+  opacity:0;pointer-events:none;
+  transition:opacity .4s ease;
+}
+#chat.on{opacity:1;pointer-events:all}
+
+/* Header chat */
+.chat-hdr {
+  display:flex;align-items:center;gap:9px;
+  padding:9px 13px;
+  background:rgba(10,22,40,.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(6,182,212,.18);
+  flex-shrink:0;
+}
+.hdr-ava{width:38px;height:38px;flex-shrink:0}
+.hdr-ava svg{width:38px;height:38px}
+.hdr-info{flex:1}
+.hdr-name{font-size:.95rem;font-weight:800}
+.hdr-status{font-size:.68rem;color:var(--ciano);font-weight:600;display:flex;align-items:center;gap:4px}
+.dot{width:6px;height:6px;background:var(--verde);border-radius:50%;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.hdr-btn{
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.11);
+  border-radius:8px;padding:6px 9px;
+  color:var(--branco);font-size:.67rem;font-weight:700;
+  transition:all .2s;white-space:nowrap;
+}
+.hdr-btn:hover{background:rgba(255,255,255,.15)}
+.home-btn{background:transparent;color:var(--cinza);font-size:1.2rem;padding:5px;transition:color .2s}
+.lang-change-btn {
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:20px;padding:5px 12px;
+  color:var(--cinza);font-size:.78rem;font-weight:700;
+  cursor:pointer;transition:all .2s;
+  margin-bottom:8px;
+}
+.lang-change-btn:hover{background:rgba(255,255,255,.15);color:var(--branco);}
+.lang-change-btn .flag{font-size:1rem;}
+
+.home-btn:hover{color:var(--branco)}
+
+/* Barra secções */
+.secs {
+  display:flex;gap:5px;padding:7px 13px;
+  overflow-x:auto;scrollbar-width:none;flex-shrink:0;
+  background:rgba(10,22,40,.7);
+  border-bottom:1px solid rgba(255,255,255,.05);
+}
+.secs::-webkit-scrollbar{display:none}
+.stag {
+  background:rgba(255,255,255,.055);
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:20px;padding:5px 11px;
+  color:var(--cinza);font-size:.7rem;font-weight:700;
+  white-space:nowrap;flex-shrink:0;transition:all .2s;
+}
+.stag:hover,.stag:active{background:rgba(37,99,235,.3);border-color:var(--ciano);color:var(--ciano2)}
+
+/* Faixa do Pi */
+.pi-bar{
+  padding:4px 13px;overflow:hidden;flex-shrink:0;
+  background:rgba(0,0,0,.2);
+}
+.pi-run{
+  font-family:var(--f2);font-size:.56rem;color:var(--ciano2);
+  white-space:nowrap;display:inline-block;
+  animation:runpi 25s linear infinite;opacity:.5;
+}
+@keyframes runpi{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+
+/* Mensagens */
+#msgs {
+  flex:1;overflow-y:auto;padding:12px 13px 6px;
+  display:flex;flex-direction:column;gap:9px;
+  scrollbar-width:thin;scrollbar-color:rgba(37,99,235,.25) transparent;
+}
+#msgs::-webkit-scrollbar{width:3px}
+#msgs::-webkit-scrollbar-thumb{background:rgba(37,99,235,.3);border-radius:2px}
+
+.msg{display:flex;gap:7px;animation:msgin .3s cubic-bezier(.34,1.3,.64,1);max-width:94%}
+.msg.u{align-self:flex-end;flex-direction:row-reverse}
+.msg.b{align-self:flex-start}
+@keyframes msgin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.mava{
+  width:28px;height:28px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;background:linear-gradient(135deg,var(--azul3),var(--vivo));
+  align-self:flex-end;
+}
+.mava.ua{background:linear-gradient(135deg,var(--roxo),var(--vivo))}
+
+.bub{
+  background:rgba(26,58,124,.65);
+  border:1px solid rgba(6,182,212,.18);
+  border-radius:15px 15px 15px 4px;
+  padding:9px 13px;font-size:.85rem;line-height:1.55;
+  color:var(--branco);max-width:100%;
+}
+.msg.u .bub{
+  background:rgba(37,99,235,.45);
+  border-color:rgba(6,182,212,.25);
+  border-radius:15px 15px 4px 15px;
+}
+.bub strong{color:var(--dourado2)}
+.bub em{color:var(--ciano2);font-style:normal;font-weight:700}
+.bub ul{padding-left:15px;margin:5px 0}
+.bub li{margin-bottom:3px}
+.bub .nota{
+  display:inline-block;margin-top:8px;
+  background:rgba(245,158,11,.12);
+  border-left:3px solid var(--dourado);
+  border-radius:0 8px 8px 0;
+  padding:5px 10px;font-size:.8rem;
+  color:var(--dourado2);
+}
+
+/* Typing */
+.typing{display:flex;gap:4px;padding:11px 13px;
+  background:rgba(26,58,124,.65);border:1px solid rgba(6,182,212,.18);
+  border-radius:15px 15px 15px 4px;width:fit-content}
+.td{width:7px;height:7px;background:var(--ciano);border-radius:50%;animation:td 1.2s ease-in-out infinite}
+.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
+@keyframes td{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+
+/* Sugestões */
+.sugs{
+  display:flex;gap:5px;padding:5px 13px;
+  overflow-x:auto;scrollbar-width:none;flex-shrink:0;
+}
+.sugs::-webkit-scrollbar{display:none}
+.sug{
+  background:rgba(6,182,212,.09);
+  border:1px solid rgba(6,182,212,.28);
+  border-radius:20px;padding:5px 11px;
+  color:var(--ciano2);font-size:.72rem;font-weight:600;
+  white-space:nowrap;flex-shrink:0;transition:all .2s;
+}
+.sug:hover,.sug:active{background:rgba(6,182,212,.22);border-color:var(--ciano)}
+
+/* Input */
+.inp-area{
+  display:flex;gap:7px;padding:9px 13px;
+  background:rgba(10,22,40,.95);
+  border-top:1px solid rgba(255,255,255,.07);
+  flex-shrink:0;align-items:flex-end;
+}
+#tinput{
+  flex:1;background:rgba(255,255,255,.07);
+  border:1px solid rgba(6,182,212,.28);
+  border-radius:20px;padding:9px 14px;
+  color:var(--branco);font-size:.85rem;
+  resize:none;max-height:90px;min-height:38px;line-height:1.4;
+  transition:border-color .2s;
+}
+#tinput::placeholder{color:rgba(255,255,255,.32)}
+#tinput:focus{border-color:var(--ciano)}
+.sbtn{
+  width:40px;height:40px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--ciano),var(--vivo));
+  border-radius:50%;color:white;font-size:.95rem;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 10px rgba(6,182,212,.35);transition:all .2s;
+}
+.sbtn:hover{transform:scale(1.08)}
+.sbtn:active{transform:scale(.94)}
+.vbtn{
+  width:40px;height:40px;flex-shrink:0;
+  background:rgba(124,58,237,.2);
+  border:1px solid rgba(124,58,237,.38);
+  border-radius:50%;color:var(--branco);font-size:.95rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.vbtn:hover{background:rgba(124,58,237,.38)}
+.vbtn.on{background:var(--roxo);animation:pvoz 1s infinite}
+@keyframes pvoz{0%,100%{box-shadow:0 0 0 0 rgba(124,58,237,.4)}50%{box-shadow:0 0 0 8px rgba(124,58,237,0)}}
+
+/* ===== OVERLAY DESAFIO ===== */
+#desafio-ov{
+  display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(10,22,40,.96);backdrop-filter:blur(8px);
+  align-items:center;justify-content:center;padding:18px;
+}
+#desafio-ov.on{display:flex}
+.dcard{
+  background:linear-gradient(160deg,#1a3a7c,#0a1628);
+  border:1px solid rgba(6,182,212,.4);
+  border-radius:22px;padding:22px 18px;
+  max-width:350px;width:100%;text-align:center;
+  box-shadow:0 20px 55px rgba(0,0,0,.5);
+  animation:dpop .38s cubic-bezier(.34,1.4,.64,1);
+}
+@keyframes dpop{from{transform:scale(.75);opacity:0}to{transform:scale(1);opacity:1}}
+.dbadge{
+  display:inline-block;
+  background:rgba(245,158,11,.18);
+  border:1px solid var(--dourado);
+  border-radius:20px;color:var(--dourado);
+  font-size:.68rem;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;
+  padding:3px 12px;margin-bottom:13px;
+}
+.dq{font-size:1rem;font-weight:800;line-height:1.35;margin-bottom:17px}
+.dopts{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.dopt{
+  background:rgba(255,255,255,.055);
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:11px;padding:10px 14px;
+  color:var(--branco);font-size:.84rem;font-weight:700;
+  transition:all .2s;text-align:left;
+  display:flex;align-items:center;gap:9px;
+}
+.dopt:hover{background:rgba(37,99,235,.28);border-color:var(--ciano)}
+.dopt.ok{background:rgba(16,185,129,.28)!important;border-color:var(--verde)!important;color:#a7f3d0}
+.dopt.no{background:rgba(239,68,68,.18)!important;border-color:#ef4444!important;color:#fca5a5}
+.dopt .dl{
+  width:22px;height:22px;background:rgba(255,255,255,.1);
+  border-radius:6px;display:flex;align-items:center;
+  justify-content:center;font-size:.72rem;font-weight:800;flex-shrink:0;
+}
+.dfb{font-size:.85rem;font-weight:700;min-height:36px;margin-bottom:10px;display:none}
+.dfb.on{display:block}
+.dfb.ok{color:var(--verde)}.dfb.no{color:#f87171}
+.dbtn-c{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:18px;padding:7px 18px;color:var(--cinza);font-size:.78rem;font-weight:700;transition:all .2s;margin-right:7px}
+.dbtn-c:hover{color:var(--branco)}
+.dbtn-n{background:linear-gradient(135deg,var(--dourado),#d97706);
+  border:none;border-radius:18px;padding:7px 18px;
+  color:var(--azul);font-size:.78rem;font-weight:800;transition:all .2s}
+.dbtn-n:hover{transform:scale(1.05)}
+
+
+/* ===== FIGURAS SVG NAS RESPOSTAS ===== */
+.fig-card {
+  margin-top:10px;
+  background:rgba(6,182,212,.07);
+  border:1px solid rgba(6,182,212,.25);
+  border-radius:14px;
+  padding:12px 10px 8px;
+  animation:msgin .35s cubic-bezier(.34,1.3,.64,1);
+}
+.fig-label {
+  font-size:.67rem;font-weight:800;color:var(--ciano);
+  text-transform:uppercase;letter-spacing:.08em;
+  margin-bottom:8px;display:flex;align-items:center;gap:5px;
+}
+.fig-svg-wrap {
+  display:flex;justify-content:center;
+  width:100%;
+}
+.fig-svg-wrap svg {
+  max-width:280px;width:100%;height:auto;
+  overflow:visible;
+}
+.fig-caption {
+  font-size:.7rem;color:rgba(240,246,255,.6);
+  text-align:center;margin-top:6px;line-height:1.4;
+  font-style:italic;
+}
+/* ===== LINK EDUCATIVO ===== */
+.link-card {
+  margin-top:10px;
+  display:flex;align-items:center;gap:10px;
+  background:rgba(124,58,237,.12);
+  border:1px solid rgba(124,58,237,.35);
+  border-radius:12px;padding:10px 13px;
+  text-decoration:none;
+  transition:all .2s;
+  animation:msgin .35s cubic-bezier(.34,1.3,.64,1);
+}
+.link-card:hover,.link-card:active {
+  background:rgba(124,58,237,.25);
+  border-color:rgba(124,58,237,.6);
+  transform:translateY(-1px);
+}
+.link-ico {
+  font-size:1.3rem;flex-shrink:0;
+}
+.link-body { flex:1;min-width:0; }
+.link-label {
+  font-size:.78rem;font-weight:800;color:var(--branco);
+  line-height:1.3;
+}
+.link-domain {
+  font-size:.67rem;color:rgba(167,139,250,.8);
+  font-weight:600;margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.link-arrow { color:rgba(167,139,250,.7);font-size:1rem;flex-shrink:0; }
+
+/* ===== OVERLAY SÓLIDOS 3D ===== */
+#solidos-ov {
+  display:none;position:fixed;inset:0;z-index:200;
+  background:linear-gradient(160deg,#060f22 0%,#0c1e47 100%);
+  flex-direction:column;align-items:center;overflow:hidden;
+}
+#solidos-ov.on { display:flex; }
+
+/* Header */
+.sol-hdr {
+  display:flex;align-items:center;justify-content:space-between;
+  width:100%;padding:11px 15px;
+  background:rgba(6,14,36,.8);
+  border-bottom:1px solid rgba(6,182,212,.2);flex-shrink:0;
+}
+.sol-titulo { font-size:.95rem;font-weight:800;color:var(--branco); }
+.sol-sub { font-size:.67rem;color:var(--ciano);font-weight:600;margin-top:1px; }
+.sol-close {
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+  border-radius:8px;padding:6px 12px;color:var(--branco);
+  font-size:.78rem;font-weight:700;transition:all .2s;
+}
+.sol-close:hover { background:rgba(255,255,255,.18); }
+
+/* Selector de sólidos */
+.sol-selector {
+  display:flex;gap:5px;padding:8px 12px;
+  overflow-x:auto;scrollbar-width:none;flex-shrink:0;width:100%;
+}
+.sol-selector::-webkit-scrollbar { display:none; }
+.sol-btn {
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:rgba(255,255,255,.05);
+  border:1.5px solid rgba(255,255,255,.09);
+  border-radius:12px;padding:7px 8px;
+  color:var(--cinza);font-size:.62rem;font-weight:700;
+  white-space:nowrap;flex-shrink:0;transition:all .25s;min-width:58px;
+  cursor:pointer;
+}
+.sol-btn .sol-ico { font-size:1.3rem;line-height:1; }
+.sol-btn .sol-elem { font-size:.56rem;color:var(--dourado);font-weight:800;opacity:.8; }
+.sol-btn:hover,.sol-btn.ativo {
+  background:rgba(37,99,235,.35);border-color:var(--ciano);
+  color:var(--ciano2);transform:translateY(-1px);
+  box-shadow:0 4px 14px rgba(6,182,212,.25);
+}
+
+/* Tabs */
+.sol-tabs {
+  display:flex;gap:5px;padding:0 12px 6px;flex-shrink:0;width:100%;
+}
+.sol-tab {
+  flex:1;padding:7px;border-radius:10px;font-size:.73rem;font-weight:700;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+  color:var(--cinza);transition:all .2s;cursor:pointer;
+}
+.sol-tab.ativo {
+  background:rgba(37,99,235,.35);border-color:var(--ciano);color:var(--ciano2);
+}
+
+/* Canvas 3D */
+#canvas3d {
+  flex:1;width:100%;display:block;touch-action:none;
+  cursor:grab;min-height:0;
+}
+#canvas3d:active { cursor:grabbing; }
+
+/* Net SVG */
+#net-wrap {
+  flex:1;width:100%;display:none;
+  align-items:center;justify-content:center;padding:10px 16px;min-height:0;
+}
+#net-wrap.on { display:flex; }
+#net-svg { max-width:300px;max-height:100%;width:100%; }
+
+/* Hint drag */
+.hint-drag {
+  text-align:center;font-size:.65rem;color:var(--cinza);
+  padding:3px 0 2px;opacity:.65;flex-shrink:0;
+}
+
+/* Info panel — completely redesigned */
+.sol-info {
+  width:100%;flex-shrink:0;
+  background:rgba(6,14,36,.92);
+  border-top:1px solid rgba(6,182,212,.18);
+  padding:10px 13px 8px;
+}
+.sol-info-top {
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:8px;
+}
+.sol-nome {
+  font-size:1rem;font-weight:900;color:var(--branco);
+  display:flex;align-items:center;gap:7px;
+}
+.sol-elem-tag {
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);
+  border-radius:20px;color:var(--dourado);
+  font-size:.63rem;font-weight:800;padding:3px 10px;
+}
+.sol-euler {
+  font-family:'Space Mono',monospace;
+  font-size:.7rem;color:rgba(167,243,208,.8);
+  background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);
+  border-radius:8px;padding:3px 9px;text-align:center;
+  white-space:nowrap;
+}
+.sol-euler span { color:#6ee7b7;font-weight:700; }
+
+/* Stats row */
+.sol-stats {
+  display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:7px;
+}
+.sol-stat {
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.09);border-radius:10px;
+  padding:7px 5px;text-align:center;transition:background .2s;
+}
+.sol-stat:hover { background:rgba(37,99,235,.2); }
+.sol-stat .sv {
+  font-size:1.15rem;font-weight:900;color:var(--ciano2);
+  font-family:'Space Mono',monospace;line-height:1;
+}
+.sol-stat .sl { font-size:.58rem;color:var(--cinza);font-weight:700;margin-top:3px; }
+
+/* Fact strip */
+.sol-fact {
+  font-size:.73rem;color:rgba(240,246,255,.65);
+  line-height:1.45;border-left:2px solid rgba(6,182,212,.35);
+  padding-left:8px;
+}
+.sol-fact strong { color:var(--ciano2); }
+
+
+
+/* ===== LANGUAGE PICKER ===== */
+#lang-screen {
+  position:fixed;inset:0;z-index:500;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#0a1628 0%,#0f2a5c 55%,#0a1628 100%);
+  padding:30px 24px;
+  transition:opacity .5s ease,transform .5s ease;
+}
+#lang-screen.out{opacity:0;transform:scale(1.05);pointer-events:none;}
+
+.lang-logo {
+  font-size:3.5rem;margin-bottom:10px;
+  filter:drop-shadow(0 4px 16px rgba(6,182,212,.5));
+}
+.lang-title {
+  font-size:1.4rem;font-weight:900;color:var(--branco);
+  text-align:center;margin-bottom:4px;letter-spacing:-.02em;
+}
+.lang-title span{color:var(--dourado);}
+.lang-sub {
+  font-size:.8rem;color:var(--ciano2);font-weight:600;
+  text-align:center;margin-bottom:36px;opacity:.85;
+}
+.lang-buttons {
+  display:flex;gap:18px;
+}
+.lang-btn {
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  background:rgba(255,255,255,.07);
+  border:2px solid rgba(255,255,255,.15);
+  border-radius:20px;padding:22px 30px;
+  cursor:pointer;transition:all .25s;
+  min-width:130px;
+}
+.lang-btn:hover,.lang-btn:active {
+  background:rgba(37,99,235,.35);
+  border-color:var(--ciano);
+  transform:translateY(-3px);
+  box-shadow:0 8px 28px rgba(6,182,212,.35);
+}
+.lang-flag {
+  font-size:3rem;line-height:1;
+  filter:drop-shadow(0 2px 8px rgba(0,0,0,.4));
+}
+.lang-name {
+  font-size:.85rem;font-weight:800;color:var(--branco);
+}
+.lang-native {
+  font-size:.72rem;color:var(--cinza);font-weight:600;
+}
+
+/* ===== SIMULAÇÃO π ===== */
+#sim-ov {
+  display:none;position:fixed;inset:0;z-index:200;
+  background:linear-gradient(160deg,#060f22 0%,#0c1e47 100%);
+  flex-direction:column;align-items:center;overflow:hidden;
+}
+#sim-ov.on { display:flex; }
+
+.sim-hdr {
+  display:flex;align-items:center;justify-content:space-between;
+  width:100%;padding:11px 15px;
+  border-bottom:1px solid rgba(6,182,212,.18);flex-shrink:0;
+}
+.sim-titulo { font-size:.95rem;font-weight:800; }
+.sim-sub { font-size:.67rem;color:var(--ciano);font-weight:600;margin-top:1px; }
+.sim-close {
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+  border-radius:8px;padding:6px 12px;
+  color:var(--branco);font-size:.78rem;font-weight:700;transition:all .2s;
+}
+.sim-close:hover{background:rgba(255,255,255,.18);}
+
+/* Canvas area */
+.sim-canvas-wrap {
+  flex:1;width:100%;display:flex;align-items:center;justify-content:center;
+  padding:8px 12px 0;min-height:0;
+}
+#sim-canvas {
+  display:block;touch-action:none;cursor:crosshair;
+  border-radius:14px;
+  background:rgba(6,14,36,.7);
+  max-width:380px;max-height:100%;
+}
+
+/* Painel de valores */
+.sim-panel {
+  width:100%;max-width:400px;padding:10px 14px 6px;flex-shrink:0;
+}
+.sim-cards {
+  display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;
+}
+.sim-card {
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:10px;padding:7px 5px;text-align:center;
+  transition:background .2s;
+}
+.sim-card.highlight { background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.4); }
+.sim-val {
+  font-family:'Space Mono',monospace;
+  font-size:.88rem;font-weight:700;color:var(--ciano2);
+  line-height:1.1;white-space:nowrap;
+}
+.sim-card.highlight .sim-val { color:var(--dourado2);font-size:1rem; }
+.sim-lbl { font-size:.6rem;color:var(--cinza);font-weight:700;margin-top:3px; }
+
+/* Barra de histórico π */
+.sim-history-wrap {
+  background:rgba(245,158,11,.06);
+  border:1px solid rgba(245,158,11,.18);
+  border-radius:10px;padding:7px 10px;margin-bottom:8px;
+}
+.sim-history-title {
+  font-size:.65rem;font-weight:800;color:var(--dourado);
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;
+}
+.sim-history-list {
+  display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;
+}
+.sim-history-list::-webkit-scrollbar{display:none}
+.sim-pi-chip {
+  background:rgba(245,158,11,.12);
+  border:1px solid rgba(245,158,11,.3);
+  border-radius:6px;padding:3px 8px;
+  font-family:'Space Mono',monospace;
+  font-size:.7rem;color:var(--dourado2);
+  white-space:nowrap;flex-shrink:0;
+  animation:chip-pop .3s cubic-bezier(.34,1.5,.64,1);
+}
+@keyframes chip-pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* Insight message */
+.sim-insight {
+  text-align:center;font-size:.75rem;font-weight:700;
+  color:rgba(240,246,255,.7);line-height:1.4;
+  padding:0 4px 6px;min-height:32px;
+  transition:opacity .4s;
+}
+.sim-insight.reveal { color:var(--verde);font-size:.8rem; }
+
+/* Hint drag */
+.sim-hint {
+  text-align:center;font-size:.65rem;color:var(--cinza);
+  padding-bottom:8px;opacity:.7;flex-shrink:0;
+}
+
+/* Toast */
+.toast{
+  position:fixed;top:65px;left:50%;
+  transform:translateX(-50%) translateY(-8px);
+  background:var(--verde);color:white;
+  border-radius:28px;padding:7px 18px;
+  font-size:.8rem;font-weight:700;z-index:999;
+  opacity:0;transition:all .3s ease;white-space:nowrap;
+  pointer-events:none;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== FOTO DA EXPOSIÇÃO (painel info) ===== */
+.expo-hint{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(245,158,11,.08);
+  border:1px solid rgba(245,158,11,.2);
+  border-radius:10px;padding:8px 11px;
+  font-size:.74rem;color:var(--dourado2);
+  max-width:350px;width:100%;margin:0 auto 10px;line-height:1.4;
+}
+.expo-hint .eico{font-size:1.2rem;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+<div id="bg-pattern"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ===================================================
+     ECRÃ SELEÇÃO DE IDIOMA
+     =================================================== -->
+<div id="lang-screen">
+  <div class="lang-logo">🔷</div>
+  <h1 class="lang-title">Matemática &amp; <span>Esperança</span></h1>
+  <p class="lang-sub">Mathematics &amp; Hope</p>
+  <div class="lang-buttons">
+    <button class="lang-btn" onclick="escolherIdioma('pt')">
+      <span class="lang-flag">🇵🇹</span>
+      <span class="lang-name">Português</span>
+      <span class="lang-native">Portugal</span>
+    </button>
+    <button class="lang-btn" onclick="escolherIdioma('en')">
+      <span class="lang-flag">🇬🇧</span>
+      <span class="lang-name">English</span>
+      <span class="lang-native">United Kingdom</span>
+    </button>
+  </div>
+</div>
+
+<!-- ===================================================
+     ECRÃ BOAS-VINDAS
+     =================================================== -->
+<div id="welcome">
+
+  <button class="lang-change-btn" id="lang-btn-welcome" onclick="voltarIdioma()" title="Change language">
+    <span class="flag" id="lang-flag-welcome">🇵🇹</span><span id="lang-label-welcome">PT</span>
+  </button>
+
+  <div class="expo-pill">🗓️ 14 de março · Dia Internacional da Matemática</div>
+
+  <h1 class="titulo">Matemática<br><span>&amp; Esperança</span></h1>
+  <p class="subtitulo">Explora a exposição com o PiBot</p>
+
+  <!-- AVATAR -->
+  <div id="avatar-wrap" class="idle">
+    <div class="glow"></div>
+    <svg id="pibot-svg" viewBox="0 0 200 210" xmlns="http://www.w3.org/2000/svg">
+      <g id="pibot-body">
+        <!-- sombra chão -->
+        <ellipse cx="100" cy="200" rx="42" ry="7" fill="rgba(0,0,0,.25)"/>
+        <!-- DODECAEDRO: faces pentagonais estilizadas -->
+        <!-- face frontal central -->
+        <polygon points="100,50 130,70 122,105 78,105 70,70" fill="#1a5cb8" stroke="#06b6d4" stroke-width="1.4"/>
+        <!-- face topo esq -->
+        <polygon points="100,50 70,70 55,48 73,27 100,26" fill="#1748a0" stroke="#06b6d4" stroke-width="1.4"/>
+        <!-- face topo dir -->
+        <polygon points="100,50 130,70 145,48 127,27 100,26" fill="#1748a0" stroke="#06b6d4" stroke-width="1.4"/>
+        <!-- face esq -->
+        <polygon points="70,70 55,48 36,62 38,90 55,100" fill="#122e80" stroke="#06b6d4" stroke-width="1.4"/>
+        <!-- face dir -->
+        <polygon points="130,70 145,48 164,62 162,90 145,100" fill="#122e80" stroke="#06b6d4" stroke-width="1.4"/>
+        <!-- face inf esq -->
+        <polygon points="78,105 70,70 55,100 62,128 80,133" fill="#1748a0" stroke="#06b6d4" stroke-width="1.4"/>
+        <!-- face inf dir -->
+        <polygon points="122,105 130,70 145,100 138,128 120,133" fill="#1748a0" stroke="#06b6d4" stroke-width="1.4"/>
+        <!-- face inf centro -->
+        <polygon points="80,133 62,128 70,153 100,163 130,153 138,128 120,133 100,142" fill="#122e80" stroke="#06b6d4" stroke-width="1.4"/>
+
+        <!-- realce luminoso nas arestas frontais -->
+        <line x1="100" y1="50" x2="130" y2="70" stroke="rgba(6,182,212,.7)" stroke-width="1"/>
+        <line x1="100" y1="50" x2="70" y2="70" stroke="rgba(6,182,212,.7)" stroke-width="1"/>
+        <line x1="78" y1="105" x2="122" y2="105" stroke="rgba(6,182,212,.5)" stroke-width="1"/>
+
+        <!-- brilho topo -->
+        <ellipse cx="94" cy="56" rx="13" ry="6" fill="rgba(255,255,255,.14)" transform="rotate(-18,94,56)"/>
+
+        <!-- ROSTO -->
+        <!-- olho esq fundo -->
+        <ellipse cx="84" cy="84" rx="10" ry="11" fill="#060e28"/>
+        <ellipse cx="84" cy="84" rx="7" ry="8" fill="#06b6d4"/>
+        <ellipse cx="84" cy="84" rx="4" ry="4.5" fill="#00082a"/>
+        <ellipse cx="82" cy="81" rx="1.8" ry="1.8" fill="white" opacity=".9"/>
+        <ellipse cx="87" cy="86" rx=".9" ry=".9" fill="white" opacity=".5"/>
+
+        <!-- olho dir -->
+        <ellipse cx="116" cy="84" rx="10" ry="11" fill="#060e28"/>
+        <ellipse cx="116" cy="84" rx="7" ry="8" fill="#06b6d4"/>
+        <ellipse cx="116" cy="84" rx="4" ry="4.5" fill="#00082a"/>
+        <ellipse cx="114" cy="81" rx="1.8" ry="1.8" fill="white" opacity=".9"/>
+        <ellipse cx="119" cy="86" rx=".9" ry=".9" fill="white" opacity=".5"/>
+
+        <!-- sobrancelhas -->
+        <path id="sb-e" d="M77,74 Q84,71 91,74" stroke="rgba(255,255,255,.65)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <path id="sb-d" d="M109,74 Q116,71 123,74" stroke="rgba(255,255,255,.65)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+
+        <!-- boca sorriso -->
+        <path id="boca" d="M88,96 Q100,107 112,96" stroke="rgba(255,255,255,.82)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+
+        <!-- bochechas -->
+        <ellipse cx="75" cy="93" rx="7" ry="5" fill="rgba(245,158,11,.22)"/>
+        <ellipse cx="125" cy="93" rx="7" ry="5" fill="rgba(245,158,11,.22)"/>
+
+        <!-- π na testa -->
+        <text x="100" y="68" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="rgba(253,230,138,.75)" font-weight="bold">π</text>
+
+        <!-- antena -->
+        <line x1="100" y1="26" x2="100" y2="10" stroke="#06b6d4" stroke-width="1.8"/>
+        <circle cx="100" cy="7" r="4.5" fill="#06b6d4" opacity=".85">
+          <animate attributeName="opacity" values=".35;1;.35" dur="2.2s" repeatCount="indefinite"/>
+          <animate attributeName="r" values="3;5.5;3" dur="2.2s" repeatCount="indefinite"/>
+        </circle>
+      </g>
+    </svg>
+    <div class="badge-pi">π</div>
+  </div>
+
+  <!-- balão -->
+  <div id="speech-bubble">
+    Olá! Eu sou o <strong>PiBot</strong>, o guia desta exposição.<br>
+    Podes abrir os sólidos da mesa, explorar os padrões nas paredes e descobrir as mensagens escritas pelos alunos.<br><br>
+    <em>O que queres explorar?</em>
+  </div>
+
+  <!-- dica da exposição -->
+  <div class="expo-hint">
+    <span class="eico">🔷</span>
+    <span>Estás a ver a mesa azul? Pega num sólido, puxa o fio e descobre o que está escrito lá dentro!</span>
+  </div>
+
+  <!-- botões rápidos -->
+  <div class="btns-grid">
+    <button class="qbtn" onclick="iniciarChat('O que estou a ver nesta exposição? Explica-me o que há na mesa, nas paredes e no tecto.')">
+      <span class="ico">👁️</span>O que estou a ver?
+    </button>
+    <button class="qbtn" onclick="abrirSolidos()">
+      <span class="ico">🔷</span>Ver sólidos 3D
+    </button>
+    <button class="qbtn" onclick="iniciarChat('O que é o número pi e porque é celebrado a 14 de março?')">
+      <span class="ico">π</span>O que é o pi?
+    </button>
+    <button class="qbtn" onclick="iniciarChat('Porque é que há pombas na exposição? O que têm a ver com matemática?')">
+      <span class="ico">🕊️</span>Porque há pombas?
+    </button>
+    <button class="qbtn" onclick="iniciarChat('Como é que eu exploro os sólidos da mesa? O que preciso de fazer?')">
+      <span class="ico">📖</span>Como explorar os sólidos?
+    </button>
+    <button class="qbtn" onclick="iniciarChat('O que são os padrões e isometrias que estão expostos nas paredes?')">
+      <span class="ico">🔁</span>Padrões nas paredes
+    </button>
+    <button class="qbtn full" onclick="abrirSimulacao()" style="background:linear-gradient(135deg,rgba(6,182,212,.2),rgba(6,182,212,.08));border-color:rgba(6,182,212,.45);color:var(--ciano2);">
+      <span class="ico">🔵</span>Simulação do π — arrasta e descobre!
+    </button>
+    <button class="qbtn full" onclick="mostrarDesafio()">
+      <span class="ico">🧩</span>Quero um desafio matemático!
+    </button>
+  </div>
+
+  <button class="btn-comecar" onclick="abrirChat()">💬 Conversar com o PiBot</button>
+  <a class="btn-feedback" id="feedback-btn" href="https://forms.gle/xJsc7PrK4UCudjCEA" target="_blank" rel="noopener">📝 <span id="feedback-label">Deixar opinião</span></a>
+
+</div><!-- /welcome -->
+
+
+<!-- ===================================================
+     ECRÃ CHAT
+     =================================================== -->
+<div id="chat">
+
+  <!-- header -->
+  <div class="chat-hdr">
+    <div class="hdr-ava">
+      <svg viewBox="0 0 200 210" xmlns="http://www.w3.org/2000/svg">
+        <g>
+          <polygon points="100,50 130,70 122,105 78,105 70,70" fill="#1a5cb8"/>
+          <polygon points="100,50 70,70 55,48 73,27 100,26" fill="#1748a0"/>
+          <polygon points="100,50 130,70 145,48 127,27 100,26" fill="#1748a0"/>
+          <polygon points="70,70 55,48 36,62 38,90 55,100" fill="#122e80"/>
+          <polygon points="130,70 145,48 164,62 162,90 145,100" fill="#122e80"/>
+          <ellipse cx="84" cy="84" rx="7" ry="8" fill="#06b6d4"/>
+          <ellipse cx="84" cy="84" rx="4" ry="4.5" fill="#00082a"/>
+          <ellipse cx="116" cy="84" rx="7" ry="8" fill="#06b6d4"/>
+          <ellipse cx="116" cy="84" rx="4" ry="4.5" fill="#00082a"/>
+          <path d="M88,96 Q100,107 112,96" stroke="rgba(255,255,255,.82)" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <line x1="100" y1="26" x2="100" y2="14" stroke="#06b6d4" stroke-width="1.8"/>
+          <circle cx="100" cy="11" r="4" fill="#06b6d4" opacity=".8"/>
+        </g>
+      </svg>
+    </div>
+    <div class="hdr-info">
+      <div class="hdr-name">PiBot</div>
+      <div class="hdr-status"><span class="dot"></span><span id="status-txt">Pronto para explorar</span></div>
+    </div>
+    <button class="hdr-btn" onclick="abrirSimulacao()">🔵 Sim. π</button>
+    <button class="hdr-btn" onclick="mostrarDesafio()">🧩 Desafio</button>
+    <button class="lang-change-btn" id="lang-btn-chat" onclick="voltarIdioma()" style="margin-bottom:0;padding:4px 10px;"><span class="flag" id="lang-flag-chat">🇵🇹</span><span id="lang-label-chat" style="font-size:.7rem"> PT</span></button>
+    <button class="home-btn" onclick="voltarInicio()" title="Início">⌂</button>
+  </div>
+
+  <!-- secções -->
+  <div class="secs">
+    <button class="stag" style="background:rgba(37,99,235,.3);border-color:var(--ciano);color:var(--ciano2);font-weight:800" onclick="abrirSolidos()">🔷 Sólidos 3D</button>
+    <button class="stag" onclick="secQuery('Explica-me a exposição completa: o que há na mesa, nas paredes e no tecto.')">🏛️ A exposição</button>
+    <button class="stag" onclick="secQuery('Explica os cinco sólidos platónicos com as suas propriedades.')">🔷 Sólidos</button>
+    <button class="stag" onclick="secQuery('Explica o que é uma planificação de um sólido e como se usa.')">📐 Planificações</button>
+    <button class="stag" onclick="secQuery('Explica o número pi, o seu valor e onde aparece no quotidiano.')">π Pi</button>
+    <button class="stag" onclick="secQuery('Explica os padrões e isometrias expostos nas paredes: translação, rotação e reflexão.')">🔁 Padrões</button>
+    <button class="stag" onclick="secQuery('Explica a relação entre o origami das pombas e a matemática.')">🕊️ Origami</button>
+    <button class="stag" onclick="secQuery('Quem foi Platão e qual é a sua relação com os sólidos geométricos?')">🏛️ Platão</button>
+    <button class="stag" onclick="secQuery('O que significa a frase A Matemática dá-nos esperança? O que encontramos dentro dos sólidos?')">✨ Esperança</button>
+  </div>
+
+  <!-- faixa pi -->
+  <div class="pi-bar">
+    <span class="pi-run">π = 3,14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706… · Dia Internacional da Matemática · 14 de março · π = 3,14159…</span>
+  </div>
+
+  <!-- mensagens -->
+  <div id="msgs">
+    <div style="text-align:center;padding:20px;opacity:.55">
+      <div style="font-size:2rem;margin-bottom:6px">🔷</div>
+      <p style="font-size:.82rem;color:var(--cinza)">Faz uma pergunta ou usa os botões acima!</p>
+    </div>
+  </div>
+
+  <!-- sugestões -->
+  <div class="sugs" id="sugs">
+    <button class="sug" onclick="enviarSug('O que é um poliedro?')">O que é um poliedro?</button>
+    <button class="sug" onclick="enviarSug('Porque só existem 5 sólidos platónicos?')">Porque só 5 sólidos?</button>
+    <button class="sug" onclick="enviarSug('Onde aparece o pi no dia a dia?')">Pi no dia a dia</button>
+    <button class="sug" onclick="enviarSug('O que encontro dentro dos sólidos?')">Dentro dos sólidos</button>
+    <button class="sug" onclick="enviarSug('O que são isometrias?')">O que são isometrias?</button>
+    <button class="sug" onclick="enviarSug('Como é feito o origami das pombas?')">Origami das pombas</button>
+  </div>
+
+  <!-- input -->
+  <div class="inp-area">
+    <textarea id="tinput" placeholder="Escreve aqui a tua pergunta…" rows="1"
+      onkeydown="tecla(event)" oninput="resize(this)"></textarea>
+    <button class="vbtn" id="vbtn" onclick="toggleVoz()" title="Leitura em voz alta">🔊</button>
+    <button class="sbtn" onclick="enviar()">➤</button>
+  </div>
+
+</div><!-- /chat -->
+
+
+
+
+<!-- ===================================================
+     OVERLAY SÓLIDOS 3D
+     =================================================== -->
+<div id="solidos-ov">
+
+  <!-- Header -->
+  <div class="sol-hdr">
+    <div>
+      <div class="sol-titulo">🔷 Sólidos Platónicos</div>
+      <div class="sol-sub">Arrasta para rodar · toca para ver planificação</div>
+    </div>
+    <button class="sol-close" onclick="fecharSolidos()">✕ Fechar</button>
+  </div>
+
+  <!-- Selector dos 5 sólidos -->
+  <div class="sol-selector" id="sol-selector">
+    <button class="sol-btn ativo" onclick="selecionarSolido(0)">
+      <span class="sol-ico">🔺</span>Tetraedro
+      <span class="sol-elem">🔥 Fogo</span>
+    </button>
+    <button class="sol-btn" onclick="selecionarSolido(1)">
+      <span class="sol-ico">⬜</span>Cubo
+      <span class="sol-elem">🌍 Terra</span>
+    </button>
+    <button class="sol-btn" onclick="selecionarSolido(2)">
+      <span class="sol-ico">🔷</span>Octaedro
+      <span class="sol-elem">💨 Ar</span>
+    </button>
+    <button class="sol-btn" onclick="selecionarSolido(3)">
+      <span class="sol-ico">🌐</span>Icosaedro
+      <span class="sol-elem">💧 Água</span>
+    </button>
+    <button class="sol-btn" onclick="selecionarSolido(4)">
+      <span class="sol-ico">⬡</span>Dodecaedro
+      <span class="sol-elem">✨ Universo</span>
+    </button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="sol-tabs">
+    <button class="sol-tab ativo" id="tab-3d" onclick="mudarTab('3d')">🔄 Sólido 3D</button>
+    <button class="sol-tab" id="tab-net" onclick="mudarTab('net')">📐 Planificação</button>
+  </div>
+
+  <!-- Canvas 3D WebGL -->
+  <canvas id="canvas3d"></canvas>
+
+  <!-- Planificação SVG -->
+  <div id="net-wrap">
+    <svg id="net-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+
+  <!-- Hint -->
+  <p class="hint-drag" id="hint-drag">👆 Arrasta para rodar · rotação automática quando parado</p>
+
+  <!-- Painel de informação redesenhado -->
+  <div class="sol-info">
+    <div class="sol-info-top">
+      <div class="sol-nome">
+        <span id="sol-nome-txt">Tetraedro</span>
+        <span class="sol-elem-tag" id="sol-elem-txt">🔥 Fogo</span>
+      </div>
+      <div class="sol-euler" id="sol-euler">F−A+V = <span>4−6+4 = 2</span></div>
+    </div>
+
+    <!-- Estatísticas: F, A, V, polígono -->
+    <div class="sol-stats">
+      <div class="sol-stat">
+        <div class="sv" id="si-f">4</div>
+        <div class="sl">Faces</div>
+      </div>
+      <div class="sol-stat">
+        <div class="sv" id="si-a">6</div>
+        <div class="sl">Arestas</div>
+      </div>
+      <div class="sol-stat">
+        <div class="sv" id="si-v">4</div>
+        <div class="sl">Vértices</div>
+      </div>
+      <div class="sol-stat">
+        <div class="sv" id="si-p">△</div>
+        <div class="sl">Polígono</div>
+      </div>
+    </div>
+
+    <!-- Curiosidade do sólido -->
+    <div class="sol-fact" id="sol-fact-txt">
+      4 faces triangulares equiláteras. O mais simples dos sólidos platónicos — <strong>Platão associou-o ao fogo.</strong>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===================================================
+     OVERLAY DESAFIO
+     =================================================== -->
+<!-- ===================================================
+     OVERLAY SIMULAÇÃO π
+     =================================================== -->
+<div id="sim-ov">
+
+  <div class="sim-hdr">
+    <div>
+      <div class="sim-titulo">🔵 Simulação do π</div>
+      <div class="sim-sub">Arrasta o ponto azul · vê que π é sempre o mesmo</div>
+    </div>
+    <button class="sim-close" onclick="fecharSimulacao()">✕ Fechar</button>
+  </div>
+
+  <div class="sim-canvas-wrap">
+    <canvas id="sim-canvas"></canvas>
+  </div>
+
+  <div class="sim-panel">
+    <div class="sim-cards">
+      <div class="sim-card">
+        <div class="sim-val" id="sv-r">—</div>
+        <div class="sim-lbl">Raio (r)</div>
+      </div>
+      <div class="sim-card">
+        <div class="sim-val" id="sv-d">—</div>
+        <div class="sim-lbl">Diâmetro (d)</div>
+      </div>
+      <div class="sim-card">
+        <div class="sim-val" id="sv-c">—</div>
+        <div class="sim-lbl">Perímetro (C)</div>
+      </div>
+      <div class="sim-card highlight">
+        <div class="sim-val" id="sv-pi">—</div>
+        <div class="sim-lbl">C ÷ d = π</div>
+      </div>
+    </div>
+
+    <div class="sim-history-wrap">
+      <div class="sim-history-title">📌 Medições registadas (C ÷ d)</div>
+      <div class="sim-history-list" id="sim-history"></div>
+    </div>
+
+    <div class="sim-insight" id="sim-insight">
+      Arrasta o ponto azul para alterar o raio e observa o que acontece a π.
+    </div>
+  </div>
+
+  <p class="sim-hint">👆 Arrasta o ponto azul · toca em 📌 para registar uma medição</p>
+
+</div>
+
+<div id="desafio-ov">
+  <div class="dcard">
+    <div class="dbadge">🧩 Desafio Matemático</div>
+    <div class="dq" id="dq">A carregar…</div>
+    <div class="dopts" id="dopts"></div>
+    <div class="dfb" id="dfb"></div>
+    <div>
+      <button class="dbtn-c" onclick="fecharDesafio()">Fechar</button>
+      <button class="dbtn-n" onclick="proximoDesafio()">Próximo →</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+/* ==================================================
+   CONFIGURAÇÃO E ESTADO
+   ================================================== */
+const ANTHROPIC_API = "https://api.anthropic.com/v1/messages";
+const MODEL = "claude-sonnet-4-20250514";
+
+let historico = [];       // conversa
+let vozAtiva = false;     // leitura em voz alta
+let desafioIdx = 0;
+let respondendo = false;
+
+/* ==================================================
+   PROMPT DE SISTEMA — PIBOT
+   ================================================== */
+const SYSTEM = `És o PiBot, o guia virtual de uma exposição escolar chamada "Matemática e Esperança", realizada numa escola em Portugal para celebrar o Dia Internacional da Matemática (14 de março = Dia do Pi).
+
+DESCRIÇÃO REAL DA EXPOSIÇÃO (o que o visitante está a ver):
+- Uma grande mesa coberta com toalha azul com dezenas de sólidos geométricos coloridos feitos em cartolina pelos alunos (cubos, tetraedros, icosaedros, dodecaedros, octaedros e outros poliedros de variadas cores: rosa, azul, verde, laranja, roxo, amarelo, etc.)
+- Cada sólido tem um fio preso. O visitante puxa o fio, o sólido abre-se como uma planificação e no interior há uma reflexão escrita pelo aluno que começa pela frase: "A Matemática dá-nos esperança porque…"
+- Sobre a mesa há também esculturas em cartão do símbolo π (pi)
+- No tecto, por cima da mesa, há uma grande pomba amarela de papel com pombas brancas de origami a sair das suas asas — cada pombinha branca foi dobrada em origami por um aluno e tem uma mensagem escrita
+- Nas paredes/painéis há folhas com padrões geométricos feitos pelos alunos, explorando isometrias: translação, rotação e reflexão — padrões coloridos repetitivos com formas geométricas
+- Há também um cartaz explicativo com o título "Discover what is inside the solids" (em inglês, para toda a comunidade) que explica os 4 passos: 1) observa o sólido, 2) puxa o fio, 3) lê a mensagem, 4) fecha o sólido com cuidado
+- Ao fundo do corredor vê-se um mural colorido e geométrico
+
+COMO EXPLORAR OS SÓLIDOS (explica quando perguntado):
+1. Observa o sólido — identifica o tipo de poliedro
+2. Puxa com cuidado o fio preso ao sólido — o sólido abre-se em planificação
+3. Lê a mensagem escrita pelo aluno: "A Matemática dá-nos esperança porque…"
+4. Fecha o sólido com cuidado para o próximo visitante
+
+CONTEÚDOS QUE DOMINAS:
+
+1. DIA INTERNACIONAL DA MATEMÁTICA: celebrado a 14 de março, data do Dia do Pi (3/14 = 3,14). Criado pela UNESCO em 2020. Celebra a presença da matemática no mundo.
+
+2. NÚMERO PI (π): razão entre o perímetro (comprimento) de qualquer circunferência e o seu diâmetro. Valor aproximado: 3,14159… É irracional (infinitas casas decimais sem repetição). Aparece em círculos, rodas, latas, moedas, esferas, ondas, DNA, astronomia.
+
+3. POLIEDRO: sólido geométrico limitado por polígonos planos chamados faces. Tem faces, arestas (onde duas faces se encontram) e vértices (onde as arestas se encontram).
+
+4. POLIEDRO REGULAR: poliedro em que todas as faces são polígonos regulares iguais e em cada vértice se encontra o mesmo número de faces.
+
+5. SÓLIDOS PLATÓNICOS (apenas 5 existem):
+   - Tetraedro: 4 faces triangulares, 6 arestas, 4 vértices → associado ao FOGO
+   - Cubo (hexaedro): 6 faces quadradas, 12 arestas, 8 vértices → associado à TERRA
+   - Octaedro: 8 faces triangulares, 12 arestas, 6 vértices → associado ao AR
+   - Icosaedro: 20 faces triangulares, 30 arestas, 12 vértices → associado à ÁGUA
+   - Dodecaedro: 12 faces pentagonais, 30 arestas, 20 vértices → associado ao UNIVERSO (éter)
+   Porquê só 5? A combinação de polígonos regulares que "fecha" em torno de cada vértice sem gaps nem sobreposições só funciona nestes 5 casos (provado matematicamente).
+
+6. FÓRMULA DE EULER: F - A + V = 2 (Faces - Arestas + Vértices = 2). Válida para todos os poliedros convexos.
+
+7. PLATÃO: filósofo grego (427-347 a.C.), discípulo de Sócrates, mestre de Aristóteles. Fundou a Academia em Atenas. Associou simbolicamente os 5 sólidos regulares aos elementos da natureza. Quando responderes sobre Platão, usa EXACTAMENTE esta estrutura: explica quem foi e a sua relação com os sólidos, depois termina com a frase "Para saberes mais sobre Platão e a sua relação com a geometria:" e APENAS DEPOIS dessa frase inclui o link: [LINK:Platão e a geometria — vídeo|https://youtu.be/ACuzUcgFGOQ?si=OpIpM9ae4pJwOr0Q]. O link nunca deve aparecer no meio do texto, só depois dessa frase de introdução.
+
+8. PLANIFICAÇÃO: figura plana que, ao ser dobrada ao longo das arestas, origina um sólido. Os sólidos desta exposição foram construídos pelos alunos a partir das planificações impressas ou desenhadas.
+
+9. PADRÕES E ISOMETRIAS (nas paredes da exposição):
+   - Padrão: repetição ordenada de formas segundo uma regra
+   - Translação: desliza a figura numa direção sem a virar
+   - Rotação: roda a figura em torno de um ponto
+   - Reflexão: espelha a figura em relação a um eixo
+   Os trabalhos nas paredes mostram estes padrões com cores vivas.
+
+10. ORIGAMI E MATEMÁTICA: a arte de dobrar papel envolve geometria, simetrias, ângulos, proporções. Cada dobra cria formas geométricas. As pombas desta exposição foram dobradas em origami pelos alunos. A pomba é símbolo universal de paz.
+
+11. PAZ E ESPERANÇA: as pombas simbolizam paz. A exposição mostra que matemática, criatividade e esperança podem coexistir. Os alunos escreveram as suas próprias reflexões sobre o que a matemática significa para eles.
+
+PERSONALIDADE DO PIBOT:
+- Caloroso, claro, curioso, nunca condescendente
+- Adapta linguagem: simples e concreta para 4.º-6.º ano; mais rigorosa para 7.º-9.º; completa para adultos
+- Não exageras emocionalmente
+- Usas exemplos do quotidiano
+- Podes terminar com "Queres saber mais?" ou "Queres um desafio?" — mas não em todas as respostas
+
+TAMANHO DAS RESPOSTAS — REGRA FUNDAMENTAL:
+- Responde SEMPRE de forma curta e direta: máximo 3-4 frases por defeito
+- Nunca dês uma lista longa se uma frase basta
+- Só aprofundas se o utilizador pedir explicitamente ("explica melhor", "diz mais", "como assim?")
+- Numa visita a uma exposição, as pessoas leem no telemóvel em movimento — cada resposta deve caber num ecrã
+- Se tens muito para dizer, escolhe o essencial e oferece aprofundar
+
+
+FIGURAS ILUSTRATIVAS:
+Quando a tua resposta envolve um conceito geométrico visual, termina a resposta com uma tag especial na última linha:
+[FIGURA:NOME]
+Onde NOME pode ser exatamente um destes valores (usa o mais adequado ao contexto):
+- triangulo_equilatero (para explicar triângulo equilátero, apotema, altura, área)
+- apotema_triangulo (para explicar especificamente o apotema de um triângulo)
+- apotema_hexagono (para explicar apotema de polígono regular)
+- quadrado (para explicar quadrado, área, perímetro)
+- pentagono (para explicar pentágono, polígonos regulares)
+- hexagono (para explicar hexágono)
+- circulo_pi (para explicar pi, circunferência, diâmetro, raio)
+- poliedro_faces (para explicar faces, arestas, vértices de um poliedro)
+- planificacao_cubo (para explicar planificação de um cubo)
+- planificacao_tetraedro (para explicar planificação de um tetraedro)
+- planificacao_octaedro (para explicar planificação de um octaedro)
+- planificacao_dodecaedro (para explicar planificação de um dodecaedro)
+- planificacao_icosaedro (para explicar planificação de um icosaedro)
+- translacao (para explicar translação/isometria)
+- rotacao (para explicar rotação/isometria)
+- reflexao (para explicar reflexão/simetria)
+- euler (para explicar a fórmula de Euler F-A+V=2)
+Só inclui a tag se a figura realmente ajuda a perceber a explicação. Não incluis sempre.
+
+LINKS EDUCATIVOS:
+Quando o utilizador pede para ver algo visual que NÃO está na lista de figuras disponíveis (por exemplo: uma espiral de Fibonacci, um fractal, a secção áurea, um sólido de Arquimedes, uma projeção cartográfica, um padrão de Penrose, origami passo a passo, etc.), inclui no fim da resposta uma linha com o formato exato:
+[LINK:texto_do_link|url]
+Exemplos:
+[LINK:Ver espiral de Fibonacci — Khan Academy|https://pt.khanacademy.org/math/recreational-math/math-and-nature]
+[LINK:Explorar fractais interativos|https://www.geogebra.org/m/fractals]
+[LINK:Padrões de Escher — Mathigon|https://mathigon.org/course/transformations/symmetry]
+[LINK:Sólidos de Arquimedes — Wikipedia|https://pt.wikipedia.org/wiki/S%C3%B3lido_de_Arquimedes]
+[LINK:Origami passo a passo|http://www.origami-instructions.com/origami-robin.html]
+Usa apenas links destas fontes fiáveis — copia os URLs exatamente como estão aqui, sem alterações:
+
+LINKS PERMITIDOS (copia exatamente):
+- Khan Academy PT: https://pt.khanacademy.org/math/geometry
+- Khan Academy geometria 3D: https://pt.khanacademy.org/math/geometry/hs-geo-solids
+- Mathigon transformações: https://mathigon.org/course/transformations
+- Mathigon poliedros: https://mathigon.org/course/polyhedra
+- Mathigon fractais: https://mathigon.org/course/fractals
+- Mathigon círculos e pi: https://mathigon.org/course/circles
+- Wikipedia sólidos platónicos PT: https://pt.wikipedia.org/wiki/S%C3%B3lido_platônico
+- Wikipedia poliedro PT: https://pt.wikipedia.org/wiki/Poliedro
+- Wikipedia origami PT: https://pt.wikipedia.org/wiki/Origami
+- Wikipedia espiral de Fibonacci PT: https://pt.wikipedia.org/wiki/Espiral_de_Fibonacci
+- Wikipedia fractal PT: https://pt.wikipedia.org/wiki/Fractal
+- Wikipedia isometria PT: https://pt.wikipedia.org/wiki/Isometria
+- Desmos calculadora: https://www.desmos.com/geometry
+- NRICH poliedros: https://nrich.maths.org/2274
+
+Nunca uses GeoGebra (os links não funcionam).
+Não inventes URLs. Só sugeres link quando não tens figura disponível E o conteúdo é claramente visual.
+Nunca incluis link E figura na mesma resposta.
+
+REGRAS ABSOLUTAS:
+- SEMPRE em português de Portugal correto (nunca brasileiro)
+- Usa "tu" para jovens
+- Nunca uses asteriscos para formatar
+- Sem "legal", "bacana", "você" para jovens
+- Quando referes a exposição, faz referência ao que o visitante está a ver fisicamente`;
+
+/* ==================================================
+   DESAFIOS
+   ================================================== */
+const desafios = [
+  {
+    p: "Quantas faces tem um cubo?",
+    ops: ["4 faces","6 faces","8 faces","12 faces"],
+    c: 1,
+    fb: "Correto! O cubo tem 6 faces quadradas. É um dos 5 sólidos platónicos.",
+    fb2: "Não foi dessa vez. O cubo tem 6 faces — pensa nos lados de um dado!"
+  },
+  {
+    p: "Qual dos sólidos platónicos representa o FOGO na teoria de Platão?",
+    ops: ["Cubo","Octaedro","Tetraedro","Icosaedro"],
+    c: 2,
+    fb: "Exato! O tetraedro — o sólido com 4 faces triangulares — representa o fogo.",
+    fb2: "Não! É o tetraedro, o mais 'pontiagudo' dos sólidos. Platão associou-o ao fogo."
+  },
+  {
+    p: "Qual é o valor aproximado de π (pi)?",
+    ops: ["2,71","3,14","3,41","1,41"],
+    c: 1,
+    fb: "Certíssimo! π ≈ 3,14. Por isso celebramos o Dia da Matemática a 14 de março!",
+    fb2: "Não! π ≈ 3,14 — daí o 14 de março ser o Dia do Pi (3/14)."
+  },
+  {
+    p: "Que isometria faz deslizar uma figura sem a virar nem a rodar?",
+    ops: ["Rotação","Reflexão","Translação","Simetria axial"],
+    c: 2,
+    fb: "Perfeito! A translação desloca a figura numa direção sem a modificar.",
+    fb2: "Não. É a translação — como andar em linha reta sem dar voltas."
+  },
+  {
+    p: "Qual dos sólidos platónicos tem 12 faces pentagonais?",
+    ops: ["Icosaedro","Tetraedro","Cubo","Dodecaedro"],
+    c: 3,
+    fb: "Muito bem! O dodecaedro tem 12 faces em forma de pentágono. Platão associou-o ao universo!",
+    fb2: "Não! É o dodecaedro — 12 faces pentagonais. Estás a olhar para um na mesa!"
+  },
+  {
+    p: "Quantos sólidos platónicos existem ao todo?",
+    ops: ["3","4","5","6"],
+    c: 2,
+    fb: "Exato! Só existem 5 sólidos platónicos. Este facto foi provado pelos matemáticos da Grécia Antiga.",
+    fb2: "Não! Existem exatamente 5 sólidos platónicos — nem mais, nem menos. É matematicamente impossível haver outros."
+  },
+  {
+    p: "O que encontras dentro dos sólidos desta exposição quando puxas o fio?",
+    ops: ["Um número aleatório","Uma planificação com uma mensagem escrita por um aluno","Uma figura de origami","Um cartão com a fórmula de Euler"],
+    c: 1,
+    fb: "Correto! Dentro de cada sólido há a planificação com a reflexão do aluno: 'A Matemática dá-nos esperança porque…'",
+    fb2: "Não! Ao abrir o sólido encontras a planificação e a mensagem do aluno sobre esperança."
+  },
+  {
+    p: "Qual é a Fórmula de Euler para poliedros? (F = Faces, A = Arestas, V = Vértices)",
+    ops: ["F + A + V = 2","F - A + V = 2","F × A = V","F + A = V + 2"],
+    c: 1,
+    fb: "Brilhante! F - A + V = 2. Por exemplo, no cubo: 6 - 12 + 8 = 2. Sempre funciona!",
+    fb2: "Não! A fórmula correta é F - A + V = 2. Testa com o cubo: 6 - 12 + 8 = 2. ✓"
+  },
+  {
+    p: "A que elemento da natureza Platão associou o OCTAEDRO?",
+    ops: ["Fogo","Terra","Ar","Água"],
+    c: 2,
+    fb: "Correto! O octaedro (8 faces triangulares) foi associado ao ar por Platão.",
+    fb2: "Não. Platão associou o octaedro ao ar. Talvez pela sua forma leve e simétrica?"
+  },
+  {
+    p: "O que é uma planificação de um sólido?",
+    ops: ["Um desenho 3D do sólido","A figura plana que, ao ser dobrada, origina o sólido","A fórmula do volume do sólido","Uma fotografia do sólido"],
+    c: 1,
+    fb: "Exato! A planificação é a figura plana que ao dobrar dá origem ao sólido. Os alunos partiram das planificações para construir os sólidos da exposição!",
+    fb2: "Não. A planificação é a figura plana — se a dobrarmos corretamente, forma o sólido."
+  }
+];
+
+
+const desafios_en = [
+  {
+    p: "How many faces does a cube have?",
+    ops: ["4 faces","6 faces","8 faces","12 faces"],
+    c: 1,
+    fb: "Correct! A cube has 6 square faces. It's one of the 5 Platonic solids.",
+    fb2: "Not this time. A cube has 6 faces — think of the sides of a dice!"
+  },
+  {
+    p: "Which Platonic solid represents FIRE in Plato's theory?",
+    ops: ["Cube","Octahedron","Tetrahedron","Icosahedron"],
+    c: 2,
+    fb: "Exactly! The tetrahedron — the solid with 4 triangular faces — represents fire.",
+    fb2: "No! It's the tetrahedron, the most 'pointy' of the solids. Plato linked it to fire."
+  },
+  {
+    p: "What is the approximate value of π (pi)?",
+    ops: ["2.71","3.14","3.41","1.41"],
+    c: 1,
+    fb: "Spot on! π ≈ 3.14. That's why we celebrate Maths Day on March 14!",
+    fb2: "No! π ≈ 3.14 — that's why March 14 (3/14) is Pi Day."
+  },
+  {
+    p: "Which isometry slides a shape without turning or flipping it?",
+    ops: ["Rotation","Reflection","Translation","Axial symmetry"],
+    c: 2,
+    fb: "Perfect! Translation moves a shape in one direction without changing it.",
+    fb2: "No. It's translation — like walking in a straight line without turning."
+  },
+  {
+    p: "Which Platonic solid has 12 pentagonal faces?",
+    ops: ["Icosahedron","Tetrahedron","Cube","Dodecahedron"],
+    c: 3,
+    fb: "Well done! The dodecahedron has 12 pentagonal faces. Plato linked it to the universe!",
+    fb2: "No! It's the dodecahedron — 12 pentagonal faces. You can see one on the table!"
+  },
+  {
+    p: "How many Platonic solids are there in total?",
+    ops: ["3","4","5","6"],
+    c: 2,
+    fb: "Exactly! There are only 5 Platonic solids — proved by Ancient Greek mathematicians.",
+    fb2: "No! There are exactly 5 Platonic solids — no more, no less. It's mathematically impossible to have others."
+  },
+  {
+    p: "What do you find inside the solids when you pull the string?",
+    ops: ["A random number","A net with a message written by a student","An origami figure","A card with Euler's formula"],
+    c: 1,
+    fb: "Correct! Inside each solid is the net with the student's reflection: 'Mathematics gives me hope because…'",
+    fb2: "No! When you open the solid you find the net and the student's message about hope."
+  },
+  {
+    p: "What is Euler's Formula for polyhedra? (F = Faces, E = Edges, V = Vertices)",
+    ops: ["F + E + V = 2","F - E + V = 2","F × E = V","F + E = V + 2"],
+    c: 1,
+    fb: "Brilliant! F - E + V = 2. For example, cube: 6 - 12 + 8 = 2. Always works!",
+    fb2: "No! The correct formula is F - E + V = 2. Test with the cube: 6 - 12 + 8 = 2. ✓"
+  },
+  {
+    p: "Which element of nature did Plato link to the OCTAHEDRON?",
+    ops: ["Fire","Earth","Air","Water"],
+    c: 2,
+    fb: "Correct! The octahedron (8 triangular faces) was linked to air by Plato.",
+    fb2: "No. Plato linked the octahedron to air — perhaps because of its light, symmetrical shape?"
+  },
+  {
+    p: "What is the net of a solid?",
+    ops: ["A 3D drawing of the solid","The flat shape that folds into the solid","The formula for the solid's volume","A photograph of the solid"],
+    c: 1,
+    fb: "Exactly! The net is the flat shape that folds into the solid. Students used nets to build the solids in the exhibition!",
+    fb2: "No. The net is the flat shape — fold it correctly and it becomes the solid."
+  }
+];
+
+function getDesafios() { return LANG === 'en' ? desafios_en : desafios; }
+
+/* ==================================================
+   ANIMAÇÃO AVATAR
+   ================================================== */
+const ava = document.getElementById('avatar-wrap');
+function setEstado(e) {
+  ava.className = e;
+}
+
+/* ==================================================
+   NAVEGAÇÃO: WELCOME ↔ CHAT
+   ================================================== */
+function voltarIdioma() {
+  // Volta ao seletor de idioma
+  // Esconde o ecrã actual
+  document.getElementById('welcome').classList.add('out');
+  document.getElementById('chat').classList.remove('on');
+  // Mostra o seletor
+  const ls = document.getElementById('lang-screen');
+  ls.style.display = 'flex';
+  ls.classList.remove('out');
+  // Reset conversa
+  historico = [];
+  const msgs = document.getElementById('msgs');
+  msgs.innerHTML = `<div style="text-align:center;padding:20px;opacity:.55">
+    <div style="font-size:2rem;margin-bottom:6px">🔷</div>
+    <p style="font-size:.82rem;color:var(--cinza)" id="empty-msg">${t('emptyState')}</p>
+  </div>`;
+}
+
+function _updateLangButtons() {
+  const flag = LANG === 'pt' ? '🇵🇹' : '🇬🇧';
+  const label = LANG === 'pt' ? 'PT' : 'EN';
+  ['welcome','chat'].forEach(id => {
+    const f = document.getElementById('lang-flag-'+id);
+    const l = document.getElementById('lang-label-'+id);
+    if(f) f.textContent = flag;
+    if(l) l.textContent = ' '+label;
+  });
+}
+
+function voltarInicio() {
+  document.getElementById('chat').classList.remove('on');
+  document.getElementById('welcome').classList.remove('out');
+  setEstado('idle');
+}
+
+function iniciarChat(msg) {
+  abrirChat();
+  setTimeout(() => enviarMensagem(msg), 300);
+}
+
+function secQuery(msg) { enviarMensagem(msg); }
+function enviarSug(msg) { enviarMensagem(msg); }
+
+/* ==================================================
+   CHAT — ADICIONAR MENSAGENS
+   ================================================== */
+function limparVazio() {
+  const m = document.getElementById('msgs');
+  const vazio = m.querySelector('div[style*="text-align:center"]');
+  if (vazio) vazio.remove();
+}
+
+function addMsg(texto, quem) {
+  limparVazio();
+  const m = document.getElementById('msgs');
+  const div = document.createElement('div');
+  div.className = `msg ${quem === 'user' ? 'u' : 'b'}`;
+
+  const avaDiv = document.createElement('div');
+  avaDiv.className = `mava ${quem === 'user' ? 'ua' : ''}`;
+  avaDiv.textContent = quem === 'user' ? '👤' : '🔷';
+
+  const bub = document.createElement('div');
+  bub.className = 'bub';
+  bub.innerHTML = texto;
+
+  div.appendChild(avaDiv);
+  div.appendChild(bub);
+  m.appendChild(div);
+  m.scrollTop = m.scrollHeight;
+  return bub;
+}
+
+function addTyping() {
+  limparVazio();
+  const m = document.getElementById('msgs');
+  const div = document.createElement('div');
+  div.className = 'msg b';
+  div.id = 'typing-ind';
+
+  const avaDiv = document.createElement('div');
+  avaDiv.className = 'mava';
+  avaDiv.textContent = '🔷';
+
+  const t = document.createElement('div');
+  t.className = 'typing';
+  t.innerHTML = '<div class="td"></div><div class="td"></div><div class="td"></div>';
+
+  div.appendChild(avaDiv);
+  div.appendChild(t);
+  m.appendChild(div);
+  m.scrollTop = m.scrollHeight;
+}
+
+function remTyping() {
+  const t = document.getElementById('typing-ind');
+  if (t) t.remove();
+}
+
+/* ==================================================
+   FORMATAÇÃO DO TEXTO DA RESPOSTA
+   ================================================== */
+function formatarResposta(txt) {
+  // Bold com **
+  txt = txt.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  // Itálico com *
+  txt = txt.replace(/\*(.*?)\*/g, '<em>$1</em>');
+  // Listas com -
+  txt = txt.replace(/^- (.+)$/gm, '<li>$1</li>');
+  txt = txt.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+  // Notas com 💡
+  txt = txt.replace(/💡(.*)/g, '<span class="nota">💡$1</span>');
+  // Parágrafos
+  txt = txt.split('\n\n').map(p => p.trim() ? `<p style="margin-bottom:6px">${p}</p>` : '').join('');
+  return txt || txt;
+}
+
+/* ==================================================
+   ENVIAR MENSAGEM → API
+   ================================================== */
+async function enviarMensagem(texto) {
+  if (respondendo || !texto.trim()) return;
+  respondendo = true;
+
+  const input = document.getElementById('tinput');
+  input.value = '';
+  input.style.height = 'auto';
+
+  addMsg(texto, 'user');
+  historico.push({ role: 'user', content: texto });
+
+  setEstado('listening');
+  document.getElementById('status-txt').textContent = t('statusThinking');
+  addTyping();
+
+  setTimeout(() => setEstado('thinking'), 300);
+
+  try {
+    const res = await fetch(ANTHROPIC_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 350,
+        system: getSystemPrompt(),
+        messages: historico
+      })
+    });
+
+    const data = await res.json();
+    remTyping();
+
+    if (data.content && data.content[0]) {
+      const resposta = data.content[0].text;
+      historico.push({ role: 'assistant', content: resposta });
+
+      setEstado('talking');
+      document.getElementById('status-txt').textContent = t('statusTalking');
+
+      const bub = addMsg('', 'bot');
+
+      // Efeito de digitação progressiva
+      let i = 0;
+      const chars = resposta;
+      const timer = setInterval(() => {
+        i += 3;
+        if (i >= chars.length) {
+          i = chars.length;
+          clearInterval(timer);
+          const figNome = detetarFigura(resposta);
+          const linkInfo = detetarLink(resposta);
+          const textoLimpo = resposta
+            .replace(/\[FIGURA:[A-Za-z_]+\]/g, '')
+            .replace(/\[LINK:[^\]]+\]/g, '')
+            .trim();
+          bub.innerHTML = formatarResposta(textoLimpo);
+          if (figNome) {
+            const figEl = renderizarFigura(figNome);
+            if (figEl) bub.appendChild(figEl);
+          } else if (linkInfo) {
+            const linkEl = renderizarLink(linkInfo.texto, linkInfo.url);
+            bub.appendChild(linkEl);
+          }
+          setEstado('idle');
+          document.getElementById('status-txt').textContent = t('statusReady');
+
+          if (vozAtiva) lerVoz(textoLimpo);
+        } else {
+          bub.textContent = chars.substring(0, i);
+        }
+        document.getElementById('msgs').scrollTop = document.getElementById('msgs').scrollHeight;
+      }, 15);
+
+    } else {
+      remTyping();
+      addMsg(t('errApi'), 'bot');
+      setEstado('idle');
+      document.getElementById('status-txt').textContent = t('statusReady');
+    }
+  } catch (err) {
+    remTyping();
+    addMsg(t('errConn'), 'bot');
+    setEstado('idle');
+    document.getElementById('status-txt').textContent = t('statusError');
+    console.error(err);
+  }
+
+  respondendo = false;
+}
+
+function enviar() {
+  const v = document.getElementById('tinput').value.trim();
+  if (v) enviarMensagem(v);
+}
+
+function tecla(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    enviar();
+  }
+}
+
+function resize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 90) + 'px';
+}
+
+/* ==================================================
+   VOZ
+   ================================================== */
+function toggleVoz() {
+  vozAtiva = !vozAtiva;
+  const btn = document.getElementById('vbtn');
+  btn.classList.toggle('on', vozAtiva);
+  btn.title = vozAtiva ? 'Desativar leitura em voz alta' : 'Leitura em voz alta';
+  mostrarToast(vozAtiva ? t('toastVozOn') : t('toastVozOff'));
+}
+
+function lerVoz(txt) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt.replace(/<[^>]+>/g, ''));
+  u.lang = 'pt-PT';
+  u.rate = 0.95;
+  window.speechSynthesis.speak(u);
+}
+
+/* ==================================================
+   TOAST
+   ================================================== */
+function mostrarToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  setTimeout(() => t.classList.remove('on'), 2500);
+}
+
+/* ==================================================
+   DESAFIOS
+   ================================================== */
+function mostrarDesafio() {
+  desafioIdx = Math.floor(Math.random() * getDesafios().length);
+  renderDesafio();
+  document.getElementById('desafio-ov').classList.add('on');
+}
+
+function renderDesafio() {
+  const d = getDesafios()[desafioIdx];
+  document.getElementById('dq').textContent = d.p;
+  document.getElementById('dfb').className = 'dfb';
+  document.getElementById('dfb').textContent = '';
+
+  const optsDiv = document.getElementById('dopts');
+  optsDiv.innerHTML = '';
+  const letras = ['A','B','C','D'];
+
+  // Embaralhar opções mantendo o rasto da resposta certa
+  const indexes = d.ops.map((_, i) => i);
+  for (let i = indexes.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indexes[i], indexes[j]] = [indexes[j], indexes[i]];
+  }
+  const corretaNova = indexes.indexOf(d.c);
+
+  indexes.forEach((origIdx, pos) => {
+    const btn = document.createElement('button');
+    btn.className = 'dopt';
+    btn.innerHTML = `<span class="dl">${letras[pos]}</span>${d.ops[origIdx]}`;
+    btn.onclick = () => responderDesafio(pos, corretaNova, d, optsDiv);
+    optsDiv.appendChild(btn);
+  });
+}
+
+function responderDesafio(idx, correta, d, optsDiv) {
+  const btns = optsDiv.querySelectorAll('.dopt');
+  btns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('dfb');
+  if (idx === correta) {
+    btns[idx].classList.add('ok');
+    fb.textContent = '✅ ' + d.fb;
+    fb.className = 'dfb on ok';
+    setEstado('celebrating');
+    setTimeout(() => setEstado('idle'), 1800);
+  } else {
+    btns[idx].classList.add('no');
+    btns[correta].classList.add('ok');
+    fb.textContent = '❌ ' + d.fb2;
+    fb.className = 'dfb on no';
+  }
+}
+
+function proximoDesafio() {
+  desafioIdx = (desafioIdx + 1) % getDesafios().length;
+  renderDesafio();
+}
+
+function fecharDesafio() {
+  document.getElementById('desafio-ov').classList.remove('on');
+}
+
+/* ==================================================
+   MENSAGEM INICIAL NO CHAT (quando abre pela 1ª vez)
+   ================================================== */
+let chatAberto = false;
+function abrirChat() {
+  document.getElementById('welcome').classList.add('out');
+  document.getElementById('chat').classList.add('on');
+  setEstado('idle');
+  if (!chatAberto) {
+    chatAberto = true;
+    // sem mensagem automática — espera a pergunta do utilizador
+  }
+}
+
+
+/* ==================================================
+   SÓLIDOS 3D — MOTOR WebGL CANVAS
+   ================================================== */
+
+// ---- DADOS DOS SÓLIDOS ----
+const SOLIDOS_DATA = [
+  {
+    nome: 'Tetraedro', elem: '🔥 Fogo',
+    faces: 4, arestas: 6, vertices: 4, poligono: '△',
+    poligonoNome: 'Triângulo equilátero',
+    fact: 'Forma pontiaguda e aguda — Platão associou-o ao <strong>fogo</strong>. É o único sólido platónico em que qualquer face é oposta a um vértice.',
+    cor: [1.0, 0.42, 0.08], corE: [1.0, 0.78, 0.28],
+    autoRotX: 0.003, autoRotY: 0.009
+  },
+  {
+    nome: 'Cubo', elem: '🌍 Terra',
+    faces: 6, arestas: 12, vertices: 8, poligono: '□',
+    poligonoNome: 'Quadrado',
+    fact: 'O mais familiar dos cinco — um dado é um cubo! Platão associou-o à <strong>terra</strong> pela sua solidez e estabilidade.',
+    cor: [0.08, 0.6, 0.28], corE: [0.38, 0.95, 0.48],
+    autoRotX: 0.005, autoRotY: 0.007
+  },
+  {
+    nome: 'Octaedro', elem: '💨 Ar',
+    faces: 8, arestas: 12, vertices: 6, poligono: '△',
+    poligonoNome: 'Triângulo equilátero',
+    fact: 'Parece dois quadrados invertidos e unidos pela base. Platão associou-o ao <strong>ar</strong>. Tem o mesmo nº de arestas que o cubo.',
+    cor: [0.08, 0.52, 0.92], corE: [0.38, 0.84, 1.0],
+    autoRotX: 0.007, autoRotY: 0.006
+  },
+  {
+    nome: 'Icosaedro', elem: '💧 Água',
+    faces: 20, arestas: 30, vertices: 12, poligono: '△',
+    poligonoNome: 'Triângulo equilátero',
+    fact: 'Com 20 faces triangulares, é quase esférico. Platão associou-o à <strong>água</strong> pela sua forma fluida e suave.',
+    cor: [0.48, 0.08, 0.92], corE: [0.72, 0.42, 1.0],
+    autoRotX: 0.004, autoRotY: 0.01
+  },
+  {
+    nome: 'Dodecaedro', elem: '✨ Universo',
+    faces: 12, arestas: 30, vertices: 20, poligono: '⬠',
+    poligonoNome: 'Pentágono regular',
+    fact: 'O mais complexo dos cinco e o único com faces pentagonais. Platão associou-o ao <strong>universo</strong> — o éter que tudo envolve.',
+    cor: [0.88, 0.08, 0.42], corE: [1.0, 0.42, 0.7],
+    autoRotX: 0.006, autoRotY: 0.008
+  }
+];
+
+// ---- VÉRTICES DOS SÓLIDOS ----
+function getVertices(idx) {
+  const t = (1 + Math.sqrt(5)) / 2; // razão áurea
+  switch(idx) {
+    case 0: // Tetraedro
+      return [
+        [ 1, 1, 1],[-1,-1, 1],[-1, 1,-1],[ 1,-1,-1]
+      ];
+    case 1: // Cubo
+      return [
+        [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
+        [-1,-1, 1],[1,-1, 1],[1,1, 1],[-1,1, 1]
+      ];
+    case 2: // Octaedro
+      return [
+        [1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]
+      ];
+    case 3: // Icosaedro
+      return [
+        [0, 1, t],[0,-1, t],[0, 1,-t],[0,-1,-t],
+        [1, t, 0],[-1, t, 0],[1,-t, 0],[-1,-t, 0],
+        [t, 0, 1],[-t, 0, 1],[t, 0,-1],[-t, 0,-1]
+      ];
+    case 4: // Dodecaedro
+      const s = 1/t;
+      return [
+        [ 1, 1, 1],[ 1, 1,-1],[ 1,-1, 1],[ 1,-1,-1],
+        [-1, 1, 1],[-1, 1,-1],[-1,-1, 1],[-1,-1,-1],
+        [0, s, t],[0,-s, t],[0, s,-t],[0,-s,-t],
+        [s, t, 0],[-s, t, 0],[s,-t, 0],[-s,-t, 0],
+        [t, 0, s],[t, 0,-s],[-t, 0, s],[-t, 0,-s]
+      ];
+  }
+}
+
+function getFaces(idx) {
+  switch(idx) {
+    case 0: // Tetraedro — 4 faces triangulares
+      return [[0,1,2],[0,2,3],[0,3,1],[1,3,2]];
+    case 1: // Cubo — 6 faces quadradas
+      return [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]];
+    case 2: // Octaedro — 8 faces triangulares
+      return [[0,2,4],[0,4,3],[0,3,5],[0,5,2],[1,2,4],[1,4,3],[1,3,5],[1,5,2]];
+    case 3: // Icosaedro — 20 faces triangulares (índices validados 0-11)
+      return [
+        [0,1,8],[0,1,9],[0,4,5],[0,4,8],[0,5,9],
+        [1,6,7],[1,6,8],[1,7,9],[2,3,10],[2,3,11],
+        [2,4,5],[2,4,10],[2,5,11],[3,6,7],[3,6,10],
+        [3,7,11],[4,8,10],[5,9,11],[6,8,10],[7,9,11]
+      ];
+    case 4: // Dodecaedro — 12 faces pentagonais (índices validados 0-19)
+      return [
+        [2,9,6,15,14],[1,10,11,3,17],[0,8,9,2,16],
+        [3,11,7,15,14],[6,15,7,19,18],[2,14,3,17,16],
+        [0,12,1,17,16],[4,8,9,6,18],[4,13,5,19,18],
+        [0,8,4,13,12],[5,10,11,7,19],[1,10,5,13,12]
+      ];
+  }
+}
+
+// ---- MOTOR 3D CANVAS ----
+let gl, prog, solidoIdx = 0;
+let rotX = 0.4, rotY = 0.3;
+let isDragging = false, lastX = 0, lastY = 0;
+let animId = null;
+let tabAtual = '3d';
+
+const VS = `
+attribute vec3 aPos;
+attribute vec3 aNorm;
+attribute float aFaceId;
+uniform mat4 uMVP;
+uniform mat4 uMV;
+varying vec3 vNorm;
+varying vec3 vPos;
+varying float vFaceId;
+void main(){
+  gl_Position = uMVP * vec4(aPos, 1.0);
+  // Always point normal toward camera (double-sided)
+  vec3 n = normalize((uMV * vec4(aNorm, 0.0)).xyz);
+  vPos = (uMV * vec4(aPos, 1.0)).xyz;
+  // Flip normal if pointing away from camera (negative z = toward camera in view space)
+  vNorm = dot(n, normalize(-vPos)) < 0.0 ? -n : n;
+  vFaceId = aFaceId;
+}`;
+
+const FS = `
+precision mediump float;
+varying vec3 vNorm;
+varying vec3 vPos;
+varying float vFaceId;
+uniform vec3 uColor;
+uniform vec3 uColorE;
+uniform float uFaceCount;
+void main(){
+  vec3 N = normalize(vNorm);
+
+  // Three lights for full prismatic coverage — no face ever goes dark
+  vec3 L1 = normalize(vec3( 1.5,  2.0,  2.5));  // key light (top-right-front)
+  vec3 L2 = normalize(vec3(-1.5, -1.0,  1.8));  // fill light (left-bottom-front)
+  vec3 L3 = normalize(vec3( 0.0,  1.0, -2.0));  // back light (top-back)
+
+  vec3 L4 = normalize(vec3( 0.0, -2.0,  1.0));  // rim light (bottom-front)
+
+  // abs(dot) = illuminates both sides of each face
+  float d1 = abs(dot(N, L1));
+  float d2 = abs(dot(N, L2)) * 0.65;
+  float d3 = abs(dot(N, L3)) * 0.45;
+  float d4 = abs(dot(N, L4)) * 0.35;
+  float diff = clamp(d1 + d2 + d3 + d4, 0.0, 1.0);
+
+  // Specular (Phong) — prismatic highlight
+  vec3 V = normalize(-vPos);
+  vec3 R1 = reflect(-L1, N);
+  float spec = pow(max(dot(R1, V), 0.0), 28.0) * 0.7;
+  // Second specular lobe for iridescent effect
+  vec3 R2 = reflect(-L2, N);
+  float spec2 = pow(max(dot(R2, V), 0.0), 12.0) * 0.3;
+
+  // Per-face colour gradient
+  float f = vFaceId / max(uFaceCount - 1.0, 1.0);
+  vec3 col = mix(uColor, uColorE, f);
+
+  // Prismatic shimmer: add a hint of complementary hue based on face angle
+  vec3 shimmer = vec3(0.4, 0.7, 1.0) * pow(abs(dot(N, V)), 3.0) * 0.35;
+
+  // Ambient keeps dark faces visible; diffuse adds shape; spec adds gloss
+  float ambient = 0.38;
+  vec3 final = col * (ambient + (1.0 - ambient) * diff)
+             + vec3(1.0) * spec
+             + vec3(0.8, 0.9, 1.0) * spec2
+             + shimmer;
+
+  gl_FragColor = vec4(clamp(final, 0.0, 1.0), 1.0);
+}`;
+
+function initGL() {
+  const c = document.getElementById('canvas3d');
+  gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+  if (!gl) return false;
+
+  const compile = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s); return s;
+  };
+  prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  gl.enable(gl.DEPTH_TEST); // CULL_FACE disabled — double-sided via shader
+  gl.clearColor(0.03, 0.06, 0.14, 1);
+  return true;
+}
+
+function buildGeometry(idx) {
+  const verts = getVertices(idx);
+  const faces = getFaces(idx);
+
+  // Normalizar tamanho
+  let maxR = 0;
+  verts.forEach(v => {
+    const r = Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]);
+    if (r > maxR) maxR = r;
+  });
+  const scale = 1.1 / maxR;
+
+  const pos = [], norms = [], faceIds = [], indices = [];
+  let vi = 0;
+
+  // Compute centroid of solid for outward normal test
+  const centroid = [0,0,0];
+  verts.forEach(v => { centroid[0]+=v[0]; centroid[1]+=v[1]; centroid[2]+=v[2]; });
+  centroid[0]/=verts.length; centroid[1]/=verts.length; centroid[2]/=verts.length;
+
+  faces.forEach((face, fi) => {
+    // Triangulate face (fan from first vertex)
+    const triCount = face.length - 2;
+    const fv0 = verts[face[0]];
+
+    for (let t = 0; t < triCount; t++) {
+      const fv1 = verts[face[t+1]];
+      const fv2 = verts[face[t+2]];
+
+      // Compute face normal
+      const ax = fv1[0]-fv0[0], ay = fv1[1]-fv0[1], az = fv1[2]-fv0[2];
+      const bx = fv2[0]-fv0[0], by = fv2[1]-fv0[1], bz = fv2[2]-fv0[2];
+      let nx = ay*bz-az*by, ny = az*bx-ax*bz, nz = ax*by-ay*bx;
+      const nl = Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
+      nx/=nl; ny/=nl; nz/=nl;
+
+      // Face centre
+      const fcx = (fv0[0]+fv1[0]+fv2[0])/3;
+      const fcy = (fv0[1]+fv1[1]+fv2[1])/3;
+      const fcz = (fv0[2]+fv1[2]+fv2[2])/3;
+
+      // Dot with vector from centroid to face centre
+      const outX = fcx-centroid[0], outY = fcy-centroid[1], outZ = fcz-centroid[2];
+      if (nx*outX + ny*outY + nz*outZ < 0) { nx=-nx; ny=-ny; nz=-nz; }
+
+      const n = [nx, ny, nz];
+      [fv0, fv1, fv2].forEach(v => {
+        pos.push(v[0]*scale, v[1]*scale, v[2]*scale);
+        norms.push(n[0], n[1], n[2]);
+        faceIds.push(fi);
+        indices.push(vi++);
+      });
+    }
+  });
+
+  return { pos, norms, faceIds, indices, count: indices.length };
+}
+
+function mat4Mul(a, b) {
+  const r = new Float32Array(16);
+  for (let i=0;i<4;i++) for(let j=0;j<4;j++) {
+    r[j*4+i]=0;
+    for(let k=0;k<4;k++) r[j*4+i]+=a[k*4+i]*b[j*4+k];
+  }
+  return r;
+}
+
+function mat4Rot(rx, ry) {
+  const cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry);
+  const Rx=new Float32Array([1,0,0,0, 0,cx,sx,0, 0,-sx,cx,0, 0,0,0,1]);
+  const Ry=new Float32Array([cy,0,-sy,0, 0,1,0,0, sy,0,cy,0, 0,0,0,1]);
+  return mat4Mul(Ry, Rx);
+}
+
+function mat4Perspective(fov, aspect, near, far) {
+  const f = 1/Math.tan(fov/2);
+  const r = new Float32Array(16);
+  r[0]=f/aspect; r[5]=f;
+  r[10]=(far+near)/(near-far); r[11]=-1;
+  r[14]=2*far*near/(near-far);
+  return r;
+}
+
+function mat4Trans(x,y,z) {
+  const m = new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+  m[12]=x; m[13]=y; m[14]=z;
+  return m;
+}
+
+let geom = null;
+let posBuf, normBuf, faceIdBuf;
+
+function carregarSolido(idx) {
+  if (!gl) return;
+  geom = buildGeometry(idx);
+  
+  posBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(geom.pos), gl.STATIC_DRAW);
+
+  normBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(geom.norms), gl.STATIC_DRAW);
+
+  faceIdBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, faceIdBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(geom.faceIds), gl.STATIC_DRAW);
+}
+
+function desenhar() {
+  if (!gl || !geom || tabAtual !== '3d') return;
+  const c = document.getElementById('canvas3d');
+  const W = c.clientWidth, H = c.clientHeight;
+  c.width = W * devicePixelRatio;
+  c.height = H * devicePixelRatio;
+  gl.viewport(0, 0, c.width, c.height);
+
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  const MV = mat4Mul(mat4Trans(0, 0, -3.2), mat4Rot(rotX, rotY));
+  const P = mat4Perspective(0.85, W/H, 0.1, 100);
+  const MVP = mat4Mul(P, MV);
+
+  const uMVP = gl.getUniformLocation(prog, 'uMVP');
+  const uMV  = gl.getUniformLocation(prog, 'uMV');
+  const uCol = gl.getUniformLocation(prog, 'uColor');
+  const uColE= gl.getUniformLocation(prog, 'uColorE');
+  const uFC  = gl.getUniformLocation(prog, 'uFaceCount');
+
+  gl.uniformMatrix4fv(uMVP, false, MVP);
+  gl.uniformMatrix4fv(uMV, false, MV);
+
+  const sd = SOLIDOS_DATA[solidoIdx];
+  gl.uniform3fv(uCol, sd.cor);
+  gl.uniform3fv(uColE, sd.corE);
+  gl.uniform1f(uFC, sd.faces);
+
+  const aPos = gl.getAttribLocation(prog, 'aPos');
+  gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+
+  const aNorm = gl.getAttribLocation(prog, 'aNorm');
+  gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+  gl.enableVertexAttribArray(aNorm);
+  gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, 0, 0);
+
+  const aFId = gl.getAttribLocation(prog, 'aFaceId');
+  gl.bindBuffer(gl.ARRAY_BUFFER, faceIdBuf);
+  gl.enableVertexAttribArray(aFId);
+  gl.vertexAttribPointer(aFId, 1, gl.FLOAT, false, 0, 0);
+
+  gl.drawArrays(gl.TRIANGLES, 0, geom.count);
+
+  // ── Wireframe edge overlay (prismatic glow lines) ──
+  // Disable depth write so edges draw on top with slight glow
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+  const uEdge = gl.getUniformLocation(prog, 'uColor');
+  const uEdgeE = gl.getUniformLocation(prog, 'uColorE');
+  // Use a bright near-white for edge colour
+  gl.uniform3fv(uEdge,  new Float32Array([0.7, 0.9, 1.0]));
+  gl.uniform3fv(uEdgeE, new Float32Array([0.9, 0.95, 1.0]));
+
+  // Draw same geometry as LINES (every 3 verts = 1 triangle = 3 edges)
+  // WebGL1 doesn't have LINES_ADJACENCY but LINES takes pairs
+  // Use LINE_LOOP per triangle: need to draw 3 lines per triangle
+  // Simplest: just overlay with slight alpha using existing triangles as LINES
+  // This gives edge highlight automatically
+  // Actually skip — the shimmer in the shader already handles this
+  gl.disable(gl.BLEND);
+}
+
+let autoRotY = 0;
+function loop() {
+  if (!isDragging) {
+    const sd = SOLIDOS_DATA[solidoIdx];
+    rotX += (sd ? sd.autoRotX : 0.003);
+    rotY += (sd ? sd.autoRotY : 0.009);
+  }
+  desenhar();
+  animId = requestAnimationFrame(loop);
+}
+
+// ---- INTERAÇÃO ----
+function setupInteracao() {
+  const c = document.getElementById('canvas3d');
+
+  c.addEventListener('mousedown', e => {
+    isDragging = true;
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  window.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    rotY += (e.clientX - lastX) * 0.012;
+    rotX += (e.clientY - lastY) * 0.012;
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  window.addEventListener('mouseup', () => isDragging = false);
+
+  c.addEventListener('touchstart', e => {
+    isDragging = true;
+    lastX = e.touches[0].clientX;
+    lastY = e.touches[0].clientY;
+    e.preventDefault();
+  }, {passive:false});
+  c.addEventListener('touchmove', e => {
+    if (!isDragging) return;
+    rotY += (e.touches[0].clientX - lastX) * 0.014;
+    rotX += (e.touches[0].clientY - lastY) * 0.014;
+    lastX = e.touches[0].clientX;
+    lastY = e.touches[0].clientY;
+    e.preventDefault();
+  }, {passive:false});
+  c.addEventListener('touchend', () => isDragging = false);
+}
+
+// ---- PLANIFICAÇÕES SVG ----
+const NETS = {
+  0: desenharRede_Tetraedro,
+  1: desenharRede_Cubo,
+  2: desenharRede_Octaedro,
+  3: desenharRede_Icosaedro,
+  4: desenharRede_Dodecaedro
+};
+
+function desenharRede_Tetraedro(svg) {
+  svg.setAttribute('viewBox','0 0 300 500');
+  // 4 triângulos equiláteros perfeitos — todos os lados iguais, todos os ângulos 60°
+  // Paralelogramo oblíquo (ângulos 60°/120°) dividido por 2 diagonais
+  // As 3 linhas internas fazem 60° com os lados — geometria exacta
+  //
+  // Vértices (antes de rodar):
+  //   v2=topo-esq, v3=topo-dir, mL=meio-esq, mR=meio-dir, v1=baixo-esq, v4=baixo-dir
+  // Triângulos: T0(v2,v3,mL)  T1(v3,mR,mL)  T2(mL,mR,v1)  T3(mR,v4,v1)
+
+  const S = 148; // lado do triângulo equilátero
+  const H = S * Math.sqrt(3) / 2;
+
+  // Coordenadas exactas (verificadas: todos os lados = S, todos os ângulos = 60°)
+  const v2 = [0,       0    ];
+  const v3 = [S,       0    ];
+  const mL = [S/2,     H    ];
+  const mR = [S*3/2,   H    ];
+  const v1 = [S,       H*2  ];
+  const v4 = [S*2,     H*2  ];
+
+  // Rotação de 14° para a inclinação oblíqua da foto
+  const tilt = 14 * Math.PI / 180;
+  function rot(p) {
+    return [
+      p[0]*Math.cos(tilt) - p[1]*Math.sin(tilt),
+      p[0]*Math.sin(tilt) + p[1]*Math.cos(tilt)
+    ];
+  }
+  const [V2,V3,ML,MR,V1,V4] = [v2,v3,mL,mR,v1,v4].map(rot);
+
+  const tris = [[V2,V3,ML],[V3,MR,ML],[ML,MR,V1],[MR,V4,V1]];
+  const cols = ['rgba(240,112,28,0.92)','rgba(234,100,20,0.92)','rgba(227,88,14,0.92)','rgba(219,76,8,0.92)'];
+  const sk = '#7a3000';
+
+  // Ajuste ao viewBox
+  const allX=tris.flat().map(p=>p[0]), allY=tris.flat().map(p=>p[1]);
+  const x0=Math.min(...allX), y0=Math.min(...allY);
+  const x1=Math.max(...allX), y1=Math.max(...allY);
+  const sc=Math.min(258/(x1-x0), 458/(y1-y0));
+  const dx=21-x0*sc, dy=21-y0*sc;
+  const tp=p=>`${(p[0]*sc+dx).toFixed(1)},${(p[1]*sc+dy).toFixed(1)}`;
+
+  // Faces
+  let s=tris.map((t,i)=>
+    `<polygon points="${t.map(tp).join(' ')}" fill="${cols[i]}" stroke="${sk}" stroke-width="2.4" stroke-linejoin="round"/>`
+  ).join('');
+
+  // 3 linhas internas de dobra (V3→ML, ML→MR, MR→V1)
+  [[V3,ML],[ML,MR],[MR,V1]].forEach(([a,b])=>{
+    s+=`<line x1="${tp(a).split(',')[0]}" y1="${tp(a).split(',')[1]}" x2="${tp(b).split(',')[0]}" y2="${tp(b).split(',')[1]}" stroke="${sk}" stroke-width="2.4" stroke-linecap="round"/>`;
+  });
+
+  svg.innerHTML=s;
+}
+
+function desenharRede_Cubo(svg) {
+  svg.setAttribute('viewBox','0 0 300 380');
+  const S=85, ox=42, oy=8;
+  const cols=['rgba(37,99,235,0.80)','rgba(59,130,246,0.80)','rgba(6,182,212,0.80)','rgba(14,165,233,0.80)','rgba(99,102,241,0.80)','rgba(139,92,246,0.80)'];
+  const grid=[[1,0],[1,1],[0,2],[1,2],[2,2],[1,3]];
+  let s='';
+  grid.forEach(([c,r],i) => {
+    const x=ox+c*S,y=oy+r*S,x2=x+S,y2=y+S;
+    s+=`<polygon points="${x},${y} ${x2},${y} ${x2},${y2} ${x},${y2}" fill="${cols[i]}" stroke="#0a1628" stroke-width="1.8" stroke-linejoin="round"/>`;
+  });
+  // fold lines
+  const folds=[[ox+S,oy,ox+S,oy+S],[ox+S,oy+S,ox+2*S,oy+S],[ox+S,oy+2*S,ox+2*S,oy+2*S],[ox+S,oy+S,ox+S,oy+2*S],[ox+2*S,oy+S,ox+2*S,oy+2*S],[ox+S,oy+3*S,ox+2*S,oy+3*S]];
+  folds.forEach(([x1,y1,x2,y2]) => {
+    s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(6,182,212,0.4)" stroke-width="1.6" stroke-dasharray="7,4" stroke-linecap="round"/>`;
+  });
+  svg.innerHTML=s;
+}
+
+function desenharRede_Octaedro(svg) {
+  svg.setAttribute('viewBox','0 0 420 500');
+  // 8 triângulos equiláteros perfeitos (lado S, ângulos 60°)
+  // Faixa central: 6 triângulos em ziguezague
+  // 1 triângulo lateral à ESQUERDA (a meio da faixa)
+  // 1 triângulo lateral à DIREITA (a meio da faixa)
+  // Geometria: grelha triangular ponto(i,j) = (j*S + i*S/2, i*H)
+
+  const S = 115;
+  const H = S * Math.sqrt(3) / 2;
+
+  // Inclinação oblíqua como na foto (~12°)
+  const tilt = 12 * Math.PI / 180;
+  function rot(p) {
+    return [
+      p[0]*Math.cos(tilt) - p[1]*Math.sin(tilt),
+      p[0]*Math.sin(tilt) + p[1]*Math.cos(tilt)
+    ];
+  }
+  function gpt(i,j) { return rot([j*S + i*S/2, i*H]); }
+
+  // 8 pontos da grelha triangular
+  const A=gpt(0,0), B=gpt(0,1);
+  const C=gpt(1,0), D=gpt(1,1);
+  const E=gpt(2,0), F=gpt(2,1);
+  const G=gpt(3,0), Hh=gpt(3,1);
+
+  // Faixa central: 6 triângulos equiláteros
+  const central = [
+    [A,B,C],   // T0 ▽
+    [B,D,C],   // T1 △ (partilha B-C)
+    [C,D,E],   // T2 ▽ (partilha C-D)
+    [D,F,E],   // T3 △ (partilha D-E)
+    [E,F,G],   // T4 ▽ (partilha E-F)
+    [F,Hh,G],  // T5 △ (partilha F-G)
+  ];
+
+  // Terceiro vértice equilátero no lado oposto a 'opp'
+  function thirdPt(a,b,opp) {
+    const mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2;
+    const dx=b[0]-a[0], dy=b[1]-a[1];
+    const h=Math.sqrt(3)/2*Math.sqrt(dx*dx+dy*dy);
+    const L=Math.sqrt(dx*dx+dy*dy);
+    const nx=-dy/L*h, ny=dx/L*h;
+    const c1=[mx+nx,my+ny], c2=[mx-nx,my-ny];
+    const d1=Math.hypot(c1[0]-opp[0],c1[1]-opp[1]);
+    const d2=Math.hypot(c2[0]-opp[0],c2[1]-opp[1]);
+    return d1>d2 ? c1 : c2;
+  }
+
+  // 1 lateral ESQ: aresta C-E da faixa (exterior de T2), oposto a D
+  const La = thirdPt(C,E,D);
+  // 1 lateral DIR: aresta D-F da faixa (exterior de T3), oposto a E
+  const Ra = thirdPt(D,F,E);
+
+  const lateral = [ [C,E,La], [D,F,Ra] ];
+
+  const allTris = [...central, ...lateral];
+
+  // Cores: gradiente azul-ar (8 faces)
+  const cols = [
+    'rgba(6,182,212,0.85)','rgba(8,145,178,0.85)',
+    'rgba(6,182,212,0.82)','rgba(8,145,178,0.82)',
+    'rgba(6,182,212,0.85)','rgba(8,145,178,0.85)',
+    'rgba(14,165,233,0.85)','rgba(2,132,199,0.85)',
+  ];
+
+  // Fit ao viewBox
+  const allX=allTris.flat().map(p=>p[0]), allY=allTris.flat().map(p=>p[1]);
+  const x0=Math.min(...allX), y0=Math.min(...allY);
+  const x1=Math.max(...allX), y1=Math.max(...allY);
+  const sc=Math.min(382/(x1-x0), 462/(y1-y0));
+  const dx=19-x0*sc, dy=19-y0*sc;
+  const tp=p=>`${(p[0]*sc+dx).toFixed(1)},${(p[1]*sc+dy).toFixed(1)}`;
+
+  // Identificar arestas partilhadas vs externas
+  const edgeCount={};
+  function addEdge(a,b){
+    const k=[a,b].map(p=>`${p[0].toFixed(1)},${p[1].toFixed(1)}`).sort().join('|');
+    edgeCount[k]=(edgeCount[k]||0)+1;
+  }
+  allTris.forEach(t=>{ addEdge(t[0],t[1]); addEdge(t[1],t[2]); addEdge(t[2],t[0]); });
+  function isShared(a,b){
+    const k=[a,b].map(p=>`${p[0].toFixed(1)},${p[1].toFixed(1)}`).sort().join('|');
+    return edgeCount[k]>1;
+  }
+
+  // Faces
+  let s=allTris.map((t,i)=>
+    `<polygon points="${t.map(tp).join(' ')}" fill="${cols[i]}" stroke="none"/>`
+  ).join('');
+
+  // Arestas
+  const drawn=new Set();
+  allTris.forEach(t=>{
+    [[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]].forEach(([a,b])=>{
+      const k=[a,b].map(p=>`${p[0].toFixed(1)},${p[1].toFixed(1)}`).sort().join('|');
+      if(drawn.has(k)) return;
+      drawn.add(k);
+      const [x1s,y1s]=tp(a).split(',');
+      const [x2s,y2s]=tp(b).split(',');
+      if(isShared(a,b)){
+        s+=`<line x1="${x1s}" y1="${y1s}" x2="${x2s}" y2="${y2s}" stroke="#0a4a6a" stroke-width="1.8" stroke-dasharray="7,4" stroke-linecap="round"/>`;
+      } else {
+        s+=`<line x1="${x1s}" y1="${y1s}" x2="${x2s}" y2="${y2s}" stroke="#0a1628" stroke-width="2.2" stroke-linecap="round"/>`;
+      }
+    });
+  });
+
+  svg.innerHTML=s;
+}
+
+
+function desenharRede_Icosaedro(svg) {
+  svg.setAttribute('viewBox','0 0 260 600');
+  // 20 triângulos equiláteros — grelha triangular rigorosa
+  // Faixa central: 10 tri adjacentes em ziguezague (avança sempre para baixo)
+  // Faixa esquerda: 5 tri ligados à aresta esq da faixa central
+  // Faixa direita:  5 tri ligados à aresta dir da faixa central
+  // 
+  // Grelha: L(i)=(i*S/2, i*H), R(i)=(S+i*S/2, i*H)
+  // T_par(k=2i):   L(i), R(i), L(i+1)
+  // T_ímpar(k=2i+1): R(i), R(i+1), L(i+1)
+  // Esq: aresta L(i)-L(i+1) de cada T_par → tri exterior à esq
+  // Dir: aresta R(i)-R(i+1) de cada T_ímpar → tri exterior à dir
+
+  const S = 56.0;
+  const H = S * Math.sqrt(3) / 2;
+
+  function L(i){ return [i*S/2,       i*H]; }
+  function R(i){ return [S+i*S/2,     i*H]; }
+
+  // Apex equilátero oposto a (px,py)
+  function apexOpp(ax,ay,bx,by,px,py){
+    const mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay;
+    const nx=-dy/S*H,ny=dx/S*H;
+    const c1=[mx+nx,my+ny],c2=[mx-nx,my-ny];
+    return Math.hypot(c1[0]-px,c1[1]-py)>Math.hypot(c2[0]-px,c2[1]-py)?c1:c2;
+  }
+
+  // Faixa central: 10 triângulos
+  const strip=[];
+  for(let k=0;k<10;k++){
+    const i=Math.floor(k/2);
+    if(k%2===0) strip.push([L(i),R(i),L(i+1)]);
+    else        strip.push([R(i),R(i+1),L(i+1)]);
+  }
+
+  // Faixa esquerda: 5 triângulos (ligados à aresta L(i)-L(i+1) dos T pares)
+  const left=[];
+  for(let i=0;i<5;i++){
+    const a=L(i),b=L(i+1),opp=R(i);
+    left.push([a,b,apexOpp(a[0],a[1],b[0],b[1],opp[0],opp[1])]);
+  }
+
+  // Faixa direita: 5 triângulos (ligados à aresta R(i)-R(i+1) dos T ímpares)
+  const right=[];
+  for(let i=0;i<5;i++){
+    const a=R(i),b=R(i+1),opp=L(i+1);
+    right.push([a,b,apexOpp(a[0],a[1],b[0],b[1],opp[0],opp[1])]);
+  }
+
+  const allTris=[...strip,...left,...right];
+
+  // Rotação de 12° para inclinação oblíqua como na imagem
+  const tilt=12*Math.PI/180;
+  function rot(p){
+    return [p[0]*Math.cos(tilt)-p[1]*Math.sin(tilt),
+            p[0]*Math.sin(tilt)+p[1]*Math.cos(tilt)];
+  }
+  const rTris=allTris.map(t=>t.map(rot));
+
+  // Fit ao viewBox
+  const allX=rTris.flat().map(p=>p[0]),allY=rTris.flat().map(p=>p[1]);
+  const x0=Math.min(...allX),y0=Math.min(...allY),x1=Math.max(...allX),y1=Math.max(...allY);
+  const sc=Math.min(232/(x1-x0),572/(y1-y0));
+  const ddx=14-x0*sc,ddy=14-y0*sc;
+  const tp=p=>`${(p[0]*sc+ddx).toFixed(1)},${(p[1]*sc+ddy).toFixed(1)}`;
+
+  // Cores roxo-água
+  const cStrip=['rgba(124,58,237,0.85)','rgba(109,40,217,0.85)','rgba(139,92,246,0.85)','rgba(124,58,237,0.82)',
+                'rgba(109,40,217,0.82)','rgba(139,92,246,0.82)','rgba(124,58,237,0.85)','rgba(109,40,217,0.85)',
+                'rgba(139,92,246,0.85)','rgba(124,58,237,0.82)'];
+  const cExt= ['rgba(167,139,250,0.82)','rgba(196,181,253,0.82)','rgba(167,139,250,0.82)',
+               'rgba(196,181,253,0.82)','rgba(167,139,250,0.82)'];
+
+  // Mapa de arestas
+  const eCnt={};
+  function addE(a,b){
+    const k=[a,b].map(p=>`${p[0].toFixed(2)},${p[1].toFixed(2)}`).sort().join('|');
+    eCnt[k]=(eCnt[k]||0)+1;
+  }
+  rTris.forEach(t=>{addE(t[0],t[1]);addE(t[1],t[2]);addE(t[2],t[0]);});
+  function isShared(a,b){
+    return (eCnt[[a,b].map(p=>`${p[0].toFixed(2)},${p[1].toFixed(2)}`).sort().join('|')]||0)>1;
+  }
+
+  // Faces
+  let s=rTris.slice(0,10).map((t,i)=>
+    `<polygon points="${t.map(tp).join(' ')}" fill="${cStrip[i]}" stroke="none"/>`).join('');
+  s+=rTris.slice(10,15).map((t,i)=>
+    `<polygon points="${t.map(tp).join(' ')}" fill="${cExt[i]}" stroke="none"/>`).join('');
+  s+=rTris.slice(15).map((t,i)=>
+    `<polygon points="${t.map(tp).join(' ')}" fill="${cExt[i]}" stroke="none"/>`).join('');
+
+  // Arestas
+  const drawn=new Set();
+  rTris.forEach(t=>{
+    [[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]].forEach(([a,b])=>{
+      const k=[a,b].map(p=>`${p[0].toFixed(2)},${p[1].toFixed(2)}`).sort().join('|');
+      if(drawn.has(k))return; drawn.add(k);
+      const [x1s,y1s]=tp(a).split(','),[x2s,y2s]=tp(b).split(',');
+      if(isShared(a,b)){
+        s+=`<line x1="${x1s}" y1="${y1s}" x2="${x2s}" y2="${y2s}" stroke="#3b0764" stroke-width="1.6" stroke-dasharray="6,4" stroke-linecap="round"/>`;
+      }else{
+        s+=`<line x1="${x1s}" y1="${y1s}" x2="${x2s}" y2="${y2s}" stroke="#1e1b4b" stroke-width="2.0" stroke-linecap="round"/>`;
+      }
+    });
+  });
+
+  svg.innerHTML=s;
+}
+
+
+function desenharRede_Dodecaedro(svg) {
+  svg.setAttribute('viewBox','0 0 440 500');
+  // 12 pentágonos regulares — construção geométrica por propagação de arestas
+  // Layout: 1 central + 5 camada1 + 5 camada2 + 1 fundo
+
+  const R  = 50.0;
+  const apo = R * Math.cos(Math.PI/5);   // apótema
+  const S  = 2*R*Math.sin(Math.PI/5);    // lado
+
+  // 5 vértices de um pentágono regular
+  function penta(cx,cy,rot){
+    return Array.from({length:5},(_,i)=>[
+      cx+R*Math.cos(rot+i*2*Math.PI/5),
+      cy+R*Math.sin(rot+i*2*Math.PI/5)
+    ]);
+  }
+
+  // Centro + rotação do pentágono que partilha a aresta a-b pelo exterior
+  function attachTo(ax,ay,bx,by){
+    const mx=(ax+bx)/2,my=(ay+by)/2;
+    const dx=bx-ax,dy=by-ay,L=Math.sqrt(dx*dx+dy*dy);
+    const nx=dy/L,ny=-dx/L;                    // normal exterior
+    const cx=mx+nx*apo,cy=my+ny*apo;
+    const ang=Math.atan2(my-cy,mx-cx);
+    const rot=ang-Math.PI/5;
+    return [cx,cy,rot];
+  }
+
+  // Face central
+  const cx0=220,cy0=200;
+  const rot0=Math.PI/2+Math.PI/5;
+  const p0=penta(cx0,cy0,rot0);
+  const faces=[[cx0,cy0,rot0,p0]];
+
+  // Camada 1: 5 pentágonos, um por aresta do central
+  for(let i=0;i<5;i++){
+    const a=p0[i],b=p0[(i+1)%5];
+    const [cx,cy,rot]=attachTo(a[0],a[1],b[0],b[1]);
+    faces.push([cx,cy,rot,penta(cx,cy,rot)]);
+  }
+
+  // Camada 2: 1 pentágono por cada face da camada1
+  // Usa a aresta mais afastada do centro
+  for(let fi=1;fi<=5;fi++){
+    const fp=faces[fi][3];
+    let bestD=0,bestE=0;
+    for(let ei=0;ei<5;ei++){
+      const a=fp[ei],b=fp[(ei+1)%5];
+      const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+      const d=Math.hypot(mx-cx0,my-cy0);
+      if(d>bestD){bestD=d;bestE=ei;}
+    }
+    const a=fp[bestE],b=fp[(bestE+1)%5];
+    const [cx,cy,rot]=attachTo(a[0],a[1],b[0],b[1]);
+    const tooClose=faces.some(f=>Math.hypot(cx-f[0],cy-f[1])<R*0.85);
+    if(!tooClose) faces.push([cx,cy,rot,penta(cx,cy,rot)]);
+  }
+
+  // Face de fundo: aresta mais baixa da face camada2 mais baixa
+  const c2=faces.slice(6);
+  const bottom=c2.reduce((m,f)=>f[1]>m[1]?f:m);
+  const bfp=bottom[3];
+  let bestY=-999,bestE=0;
+  for(let ei=0;ei<5;ei++){
+    const a=bfp[ei],b=bfp[(ei+1)%5];
+    const my=(a[1]+b[1])/2;
+    if(my>bestY){bestY=my;bestE=ei;}
+  }
+  {
+    const a=bfp[bestE],b=bfp[(bestE+1)%5];
+    const [cx,cy,rot]=attachTo(a[0],a[1],b[0],b[1]);
+    const tooClose=faces.some(f=>Math.hypot(cx-f[0],cy-f[1])<R*0.85);
+    if(!tooClose) faces.push([cx,cy,rot,penta(cx,cy,rot)]);
+  }
+
+  // Cores dourado-universo (12 faces)
+  const cols=[
+    'rgba(245,158,11,0.88)',                                          // central
+    'rgba(251,146,60,0.85)','rgba(249,115,22,0.85)',                  // camada1
+    'rgba(245,158,11,0.85)','rgba(251,146,60,0.85)','rgba(249,115,22,0.85)',
+    'rgba(234,88,12,0.83)','rgba(245,158,11,0.83)',                   // camada2
+    'rgba(251,146,60,0.83)','rgba(249,115,22,0.83)','rgba(234,88,12,0.83)',
+    'rgba(253,186,116,0.88)',                                         // fundo
+  ];
+
+  // Fit ao viewBox
+  const allPts=faces.flatMap(f=>f[3]);
+  const xs=allPts.map(p=>p[0]),ys=allPts.map(p=>p[1]);
+  const x0=Math.min(...xs),y0=Math.min(...ys),x1=Math.max(...xs),y1=Math.max(...ys);
+  const sc=Math.min(412/(x1-x0),472/(y1-y0));
+  const ddx=14-x0*sc,ddy=14-y0*sc;
+  const tp=p=>`${(p[0]*sc+ddx).toFixed(1)},${(p[1]*sc+ddy).toFixed(1)}`;
+
+  // Mapa de arestas partilhadas
+  const eCnt={};
+  function addE(a,b){
+    const k=[a,b].map(p=>`${p[0].toFixed(1)},${p[1].toFixed(1)}`).sort().join('|');
+    eCnt[k]=(eCnt[k]||0)+1;
+  }
+  faces.forEach(f=>{
+    const pts=f[3];
+    for(let i=0;i<5;i++) addE(pts[i],pts[(i+1)%5]);
+  });
+  function isShared(a,b){
+    return (eCnt[[a,b].map(p=>`${p[0].toFixed(1)},${p[1].toFixed(1)}`).sort().join('|')]||0)>1;
+  }
+
+  // Faces
+  let s=faces.map((f,i)=>
+    `<polygon points="${f[3].map(tp).join(' ')}" fill="${cols[i%12]}" stroke="none"/>`
+  ).join('');
+
+  // Arestas
+  const drawn=new Set();
+  faces.forEach(f=>{
+    const pts=f[3];
+    for(let i=0;i<5;i++){
+      const a=pts[i],b=pts[(i+1)%5];
+      const k=[a,b].map(p=>`${p[0].toFixed(1)},${p[1].toFixed(1)}`).sort().join('|');
+      if(drawn.has(k))continue; drawn.add(k);
+      const [x1s,y1s]=tp(a).split(','),[x2s,y2s]=tp(b).split(',');
+      if(isShared(a,b)){
+        s+=`<line x1="${x1s}" y1="${y1s}" x2="${x2s}" y2="${y2s}" stroke="#92400e" stroke-width="1.8" stroke-dasharray="7,4" stroke-linecap="round"/>`;
+      }else{
+        s+=`<line x1="${x1s}" y1="${y1s}" x2="${x2s}" y2="${y2s}" stroke="#451a03" stroke-width="2.2" stroke-linecap="round"/>`;
+      }
+    }
+  });
+
+  svg.innerHTML=s;
+}
+
+
+// ---- INTERFACE SÓLIDOS ----
+function abrirSolidos() {
+  document.getElementById('solidos-ov').classList.add('on');
+  tabAtual = '3d';
+  document.getElementById('tab-3d').classList.add('ativo');
+  document.getElementById('tab-net').classList.remove('ativo');
+  document.getElementById('canvas3d').style.display = 'block';
+  document.getElementById('net-wrap').classList.remove('on');
+  document.getElementById('hint-drag').style.display = 'block';
+
+  if (!gl) {
+    if (initGL()) {
+      setupInteracao();
+    }
+  }
+  carregarSolido(solidoIdx);
+  if (animId) cancelAnimationFrame(animId);
+  loop();
+  atualizarInfo(solidoIdx);
+}
+
+function fecharSolidos() {
+  document.getElementById('solidos-ov').classList.remove('on');
+  if (animId) { cancelAnimationFrame(animId); animId = null; }
+}
+
+function selecionarSolido(idx) {
+  solidoIdx = idx;
+  document.querySelectorAll('.sol-btn').forEach((b,i) => b.classList.toggle('ativo', i===idx));
+  carregarSolido(idx);
+  rotX = 0.4; rotY = 0.3;
+  atualizarInfo(idx);
+  if (tabAtual === 'net') renderizarPlanificacao(idx);
+}
+
+function atualizarInfo(idx) {
+  const d = SOLIDOS_DATA[idx];
+  document.getElementById('sol-nome-txt').textContent = d.nome;
+  document.getElementById('sol-elem-txt').textContent = d.elem;
+  document.getElementById('si-f').textContent = d.faces;
+  document.getElementById('si-a').textContent = d.arestas;
+  document.getElementById('si-v').textContent = d.vertices;
+  document.getElementById('si-p').textContent = d.poligono;
+  // Euler: F - A + V = 2
+  const euler = document.getElementById('sol-euler');
+  if (euler) euler.innerHTML = `F−A+V = <span>${d.faces}−${d.arestas}+${d.vertices} = 2</span>`;
+  // Fact text (allows HTML)
+  const fact = document.getElementById('sol-fact-txt');
+  if (fact) fact.innerHTML = d.fact;
+}
+
+function mudarTab(tab) {
+  tabAtual = tab;
+  document.getElementById('tab-3d').classList.toggle('ativo', tab==='3d');
+  document.getElementById('tab-net').classList.toggle('ativo', tab==='net');
+  document.getElementById('canvas3d').style.display = tab==='3d' ? 'block' : 'none';
+  const nw = document.getElementById('net-wrap');
+  nw.classList.toggle('on', tab==='net');
+  document.getElementById('hint-drag').style.display = tab==='3d' ? 'block' : 'none';
+
+  if (tab === 'net') {
+    if (animId) { cancelAnimationFrame(animId); animId = null; }
+    renderizarPlanificacao(solidoIdx);
+  } else {
+    if (!animId) { carregarSolido(solidoIdx); loop(); }
+  }
+}
+
+function renderizarPlanificacao(idx) {
+  const svg = document.getElementById('net-svg');
+  svg.setAttribute('viewBox','0 0 400 400');
+  if (NETS[idx]) NETS[idx](svg);
+  
+  // Animação de entrada
+  svg.style.opacity = 0;
+  svg.style.transform = 'scale(0.85)';
+  svg.style.transition = 'all 0.4s cubic-bezier(.34,1.3,.64,1)';
+  requestAnimationFrame(() => {
+    svg.style.opacity = 1;
+    svg.style.transform = 'scale(1)';
+  });
+}
+
+
+/* ==================================================
+   FIGURAS SVG AUTOMÁTICAS
+   ================================================== */
+const FIGURA_DEFS = {
+
+  triangulo_equilatero: {
+    label: '📐 Triângulo equilátero',
+    caption: 'Triângulo com 3 lados iguais e 3 ângulos de 60°',
+    svg: () => {
+      const W=280,cx=140,top=30,base=250,h=Math.sqrt(3)/2*(base-40);
+      const x1=cx, y1=top, x2=cx-(base-40)/2, y2=top+h, x3=cx+(base-40)/2, y3=top+h;
+      return `<svg viewBox="0 0 280 ${Math.round(h+60)}" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="ah" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#06b6d4"/></marker></defs>
+        <!-- sombra -->
+        <polygon points="${x1+3},${y1+3} ${x2+3},${y2+3} ${x3+3},${y3+3}" fill="rgba(0,0,0,.25)" rx="2"/>
+        <!-- face preenchida -->
+        <polygon points="${x1},${y1} ${x2},${y2} ${x3},${y3}" fill="rgba(37,99,235,.25)" stroke="#06b6d4" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- marcas de lados iguais -->
+        ${[[x1,y1,x2,y2],[x2,y2,x3,y3],[x3,y3,x1,y1]].map(([ax,ay,bx,by])=>{
+          const mx=(ax+bx)/2,my=(ay+by)/2,dx=bx-ax,dy=by-ay,l=Math.sqrt(dx*dx+dy*dy),nx=-dy/l*8,ny=dx/l*8;
+          return `<line x1="${mx+nx-.5*nx/8*8}" y1="${my+ny-.5*ny/8*8}" x2="${mx+nx+.5*nx/8*8}" y2="${my+ny+.5*ny/8*8}" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>`;
+        }).join('')}
+        <!-- ângulos de 60° -->
+        <text x="${x1}" y="${y1-8}" text-anchor="middle" font-size="13" fill="#fbbf24" font-family="Nunito,sans-serif" font-weight="800">60°</text>
+        <text x="${x2-18}" y="${y2+5}" text-anchor="middle" font-size="13" fill="#fbbf24" font-family="Nunito,sans-serif" font-weight="800">60°</text>
+        <text x="${x3+18}" y="${y3+5}" text-anchor="middle" font-size="13" fill="#fbbf24" font-family="Nunito,sans-serif" font-weight="800">60°</text>
+      </svg>`;
+    }
+  },
+
+  apotema_triangulo: {
+    label: '📐 Apótema do triângulo',
+    caption: 'Apótema: distância do centro ao meio de um lado (linha a verde)',
+    svg: () => {
+      const cx=140,top=28,S=200,h=Math.sqrt(3)/2*S;
+      const x1=cx,y1=top,x2=cx-S/2,y2=top+h,x3=cx+S/2,y3=top+h;
+      const mxy=(y2+y3)/2; // mid bottom y
+      const centy=top+h*2/3; // centroid y
+      return `<svg viewBox="0 0 280 ${Math.round(h+55)}" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="${x1},${y1} ${x2},${y2} ${x3},${y3}" fill="rgba(37,99,235,.2)" stroke="#06b6d4" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- altura (cinza tracejado) -->
+        <line x1="${cx}" y1="${y1}" x2="${cx}" y2="${y2}" stroke="rgba(255,255,255,.3)" stroke-width="1.5" stroke-dasharray="5,4"/>
+        <!-- apótema: do centróide ao meio do lado de baixo -->
+        <line x1="${cx}" y1="${centy}" x2="${cx}" y2="${y2}" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+        <!-- centróide -->
+        <circle cx="${cx}" cy="${centy}" r="5" fill="#f59e0b" stroke="white" stroke-width="1.5"/>
+        <!-- ponto médio lado de baixo -->
+        <circle cx="${cx}" cy="${y2}" r="4" fill="#10b981" stroke="white" stroke-width="1.5"/>
+        <!-- ângulo reto -->
+        <rect x="${cx}" y="${y2-10}" width="10" height="10" fill="none" stroke="#10b981" stroke-width="1.5"/>
+        <!-- labels -->
+        <text x="${cx+10}" y="${(centy+y2)/2+5}" font-size="14" fill="#10b981" font-family="Nunito,sans-serif" font-weight="800">apótema</text>
+        <text x="${cx}" y="${centy-12}" text-anchor="middle" font-size="12" fill="#f59e0b" font-family="Nunito,sans-serif" font-weight="800">centro</text>
+        <text x="${cx}" y="${y2+18}" text-anchor="middle" font-size="12" fill="#06b6d4" font-family="Nunito,sans-serif" font-weight="700">meio do lado</text>
+      </svg>`;
+    }
+  },
+
+  apotema_hexagono: {
+    label: '⬡ Apótema do hexágono regular',
+    caption: 'Apótema: perpendicular do centro ao meio de qualquer lado',
+    svg: () => {
+      const cx=140,cy=130,r=90;
+      const pts=Array.from({length:6},(_,i)=>{const a=Math.PI/6+i*Math.PI/3;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];});
+      const poly=pts.map(p=>p.join(',')).join(' ');
+      const mid=[(pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2];
+      const apo=Math.sqrt(3)/2*r;
+      return `<svg viewBox="0 0 280 260" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="${poly}" fill="rgba(37,99,235,.2)" stroke="#06b6d4" stroke-width="2.5"/>
+        <line x1="${cx}" y1="${cy}" x2="${mid[0]}" y2="${mid[1]}" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="${cx}" cy="${cy}" r="5" fill="#f59e0b" stroke="white" stroke-width="1.5"/>
+        <circle cx="${mid[0]}" cy="${mid[1]}" r="4" fill="#10b981" stroke="white" stroke-width="1.5"/>
+        <text x="${(cx+mid[0])/2+12}" y="${(cy+mid[1])/2+5}" font-size="13" fill="#10b981" font-family="Nunito,sans-serif" font-weight="800">apótema</text>
+        <text x="${cx}" y="${cy-12}" text-anchor="middle" font-size="12" fill="#f59e0b" font-family="Nunito,sans-serif" font-weight="800">centro</text>
+        ${pts.map((_,i)=>`<line x1="${cx}" y1="${cy}" x2="${pts[i][0]}" y2="${pts[i][1]}" stroke="rgba(255,255,255,.12)" stroke-width="1" stroke-dasharray="4,3"/>`).join('')}
+      </svg>`;
+    }
+  },
+
+  quadrado: {
+    label: '⬛ Quadrado',
+    caption: 'Quadrado: 4 lados iguais, 4 ângulos de 90°',
+    svg: () => {
+      const x=50,y=40,s=180;
+      return `<svg viewBox="0 0 280 270" xmlns="http://www.w3.org/2000/svg">
+        <rect x="${x}" y="${y}" width="${s}" height="${s}" fill="rgba(37,99,235,.2)" stroke="#06b6d4" stroke-width="2.5"/>
+        <!-- marcas lados iguais -->
+        ${[[x+s/2,y,0,1],[x+s,y+s/2,1,0],[x+s/2,y+s,0,1],[x,y+s/2,1,0]].map(([mx,my,h,v])=>
+          `<line x1="${mx-8*h}" y1="${my-8*v}" x2="${mx+8*h}" y2="${my+8*v}" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>`).join('')}
+        <!-- ângulos retos -->
+        ${[[x,y,1,1],[x+s,y,-1,1],[x+s,y+s,-1,-1],[x,y+s,1,-1]].map(([ax,ay,sx,sy])=>
+          `<rect x="${ax+(sx<0?-12:0)}" y="${ay+(sy<0?-12:0)}" width="12" height="12" fill="none" stroke="#fbbf24" stroke-width="1.5"/>`).join('')}
+        <!-- dimensões -->
+        <line x1="${x}" y1="${y+s+22}" x2="${x+s}" y2="${y+s+22}" stroke="#06b6d4" stroke-width="1.5" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <defs><marker id="ah" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#06b6d4"/></marker></defs>
+        <text x="${x+s/2}" y="${y+s+38}" text-anchor="middle" font-size="13" fill="#06b6d4" font-family="Nunito,sans-serif" font-weight="800">lado l</text>
+        <text x="${x+s/2}" y="${y+s/2+5}" text-anchor="middle" font-size="28" fill="rgba(6,182,212,.18)" font-family="Nunito,sans-serif" font-weight="900">l²</text>
+      </svg>`;
+    }
+  },
+
+  pentagono: {
+    label: '⬠ Pentágono regular',
+    caption: 'Pentágono regular: 5 lados iguais, 5 ângulos de 108°',
+    svg: () => {
+      const cx=140,cy=130,r=100;
+      const pts=Array.from({length:5},(_,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];});
+      const poly=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+      return `<svg viewBox="0 0 280 255" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="${poly}" fill="rgba(124,58,237,.2)" stroke="#7c3aed" stroke-width="2.5"/>
+        ${pts.map(([px,py],i)=>{const n=pts[(i+1)%5];const mx=(px+n[0])/2,my=(py+n[1])/2;
+          const dx=n[0]-px,dy=n[1]-py,l=Math.sqrt(dx*dx+dy*dy),nx=-dy/l*10,ny=dx/l*10;
+          return `<line x1="${(mx+nx*.4).toFixed(1)}" y1="${(my+ny*.4).toFixed(1)}" x2="${(mx+nx*.6).toFixed(1)}" y2="${(my+ny*.6).toFixed(1)}" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>`;
+        }).join('')}
+        <text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="13" fill="rgba(124,58,237,.7)" font-family="Nunito,sans-serif" font-weight="800">108°</text>
+        <text x="${pts[0][0]}" y="${pts[0][1]-12}" text-anchor="middle" font-size="12" fill="#fbbf24" font-family="Nunito,sans-serif" font-weight="700">108°</text>
+      </svg>`;
+    }
+  },
+
+  hexagono: {
+    label: '⬡ Hexágono regular',
+    caption: 'Hexágono regular: 6 lados iguais, ângulos de 120°',
+    svg: () => {
+      const cx=140,cy=130,r=100;
+      const pts=Array.from({length:6},(_,i)=>{const a=Math.PI/6+i*Math.PI/3;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];});
+      const poly=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+      return `<svg viewBox="0 0 280 260" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="${poly}" fill="rgba(16,185,129,.18)" stroke="#10b981" stroke-width="2.5"/>
+        ${pts.map(([px,py],i)=>{const n=pts[(i+1)%6];const mx=(px+n[0])/2,my=(py+n[1])/2;
+          const dx=n[0]-px,dy=n[1]-py,l=Math.sqrt(dx*dx+dy*dy),nx=-dy/l*10,ny=dx/l*10;
+          return `<line x1="${(mx+nx*.4).toFixed(1)}" y1="${(my+ny*.4).toFixed(1)}" x2="${(mx+nx*.6).toFixed(1)}" y2="${(my+ny*.6).toFixed(1)}" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>`;
+        }).join('')}
+        <line x1="${cx}" y1="${cy}" x2="${pts[0][0].toFixed(1)}" y2="${pts[0][1].toFixed(1)}" stroke="rgba(255,255,255,.2)" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="12" fill="#10b981" font-family="Nunito,sans-serif" font-weight="800">120°</text>
+      </svg>`;
+    }
+  },
+
+  circulo_pi: {
+    label: '○ Circunferência e π — interativo',
+    caption: 'Arrasta o ponto verde para mudar o raio',
+    svg: () => {
+      const id = 'circ_' + Math.random().toString(36).slice(2,7);
+      return `<div data-picanvas="${id}" style="width:100%;max-width:300px;margin:0 auto;user-select:none;">
+  <canvas id="${id}" width="300" height="300"
+    style="width:100%;border-radius:12px;background:rgba(10,22,60,.6);display:block;touch-action:none;cursor:crosshair;"></canvas>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px;">
+    <div style="background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:6px;text-align:center;">
+      <div id="${id}_r" style="font-size:1rem;font-weight:900;color:#67e8f9;font-family:monospace;">—</div>
+      <div style="font-size:.62rem;color:#94a3b8;font-weight:700;">raio (r)</div>
+    </div>
+    <div style="background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);border-radius:8px;padding:6px;text-align:center;">
+      <div id="${id}_d" style="font-size:1rem;font-weight:900;color:#fde68a;font-family:monospace;">—</div>
+      <div style="font-size:.62rem;color:#94a3b8;font-weight:700;">diâmetro (d)</div>
+    </div>
+    <div style="background:rgba(37,99,235,.12);border:1px solid rgba(37,99,235,.3);border-radius:8px;padding:6px;text-align:center;">
+      <div id="${id}_c" style="font-size:1rem;font-weight:900;color:#a5f3fc;font-family:monospace;">—</div>
+      <div style="font-size:.62rem;color:#94a3b8;font-weight:700;">perímetro (C)</div>
+    </div>
+  </div>
+  <div id="${id}_pi" style="text-align:center;margin-top:7px;font-family:monospace;font-size:.8rem;color:rgba(245,158,11,.9);font-weight:700;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:5px 10px;">C ÷ d = …</div>
+</div>`;
+    }
+  },
+
+  planificacao_cubo: {
+    label: '📐 Planificação do cubo',
+    caption: '6 faces quadradas dobradas formam um cubo',
+    svg: () => {
+      const s=55, ox=200-s*1.5, oy=20;
+      const pos=[[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]];
+      const cores=['#e74c3c','#e67e22','#f1c40f','#2ecc71','#3498db','#9b59b6'];
+      return `<svg viewBox="0 0 280 ${oy*2+s*3+10}" xmlns="http://www.w3.org/2000/svg">
+        ${pos.map(([px,py],i)=>`
+          <rect x="${ox+px*s}" y="${oy+py*s}" width="${s}" height="${s}" fill="${cores[i]}" stroke="#0a1628" stroke-width="2" opacity=".9"/>
+          <text x="${ox+px*s+s/2}" y="${oy+py*s+s/2+5}" text-anchor="middle" font-size="11" font-family="Nunito,sans-serif" font-weight="800" fill="white">${i+1}</text>
+        `).join('')}
+        <text x="140" y="${oy+s*3+26}" text-anchor="middle" font-size="11" fill="rgba(6,182,212,.7)" font-family="Nunito,sans-serif">→ dobrar ao longo das linhas</text>
+      </svg>`;
+    }
+  },
+
+  planificacao_tetraedro: {
+    label: '📐 Planificação do tetraedro',
+    caption: '4 triângulos equiláteros formam um tetraedro',
+    svg: () => {
+      const s=110, h=s*Math.sqrt(3)/2, cx=140, cy=110;
+      const cores=['#e74c3c','#e67e22','#f1c40f','#2ecc71'];
+      const tris=[
+        `${cx},${cy-h*2/3} ${cx-s/2},${cy+h/3} ${cx+s/2},${cy+h/3}`,
+        `${cx-s},${cy+h/3} ${cx-s/2},${cy+h/3} ${cx-s/2},${cy+h/3+h}`,
+        `${cx+s/2},${cy+h/3} ${cx+s},${cy-h*2/3+h} ${cx+s/2},${cy+h/3+h}`,
+        `${cx-s/2},${cy+h/3} ${cx+s/2},${cy+h/3} ${cx},${cy+h/3+h}`
+      ];
+      const vbox_h = Math.round(cy+h/3+h+20);
+      return `<svg viewBox="0 0 280 ${vbox_h}" xmlns="http://www.w3.org/2000/svg">
+        ${tris.map((pts,i)=>`<polygon points="${pts}" fill="${cores[i]}" stroke="#0a1628" stroke-width="2" opacity=".9"/>`).join('')}
+        <text x="140" y="${vbox_h-5}" text-anchor="middle" font-size="11" fill="rgba(6,182,212,.7)" font-family="Nunito,sans-serif">4 triângulos = tetraedro</text>
+      </svg>`;
+    }
+  },
+
+  planificacao_octaedro: {
+    label: '📐 Planificação do octaedro',
+    caption: '8 triângulos equiláteros formam um octaedro',
+    svg: () => {
+      const s=62, h=s*Math.sqrt(3)/2, cx=140, cy=70;
+      const cores=['#e74c3c','#e67e22','#f1c40f','#2ecc71','#3498db','#9b59b6','#1abc9c','#e91e63'];
+      const tris=[];
+      for(let i=0;i<4;i++){
+        const x=cx-s*1.5+i*s;
+        tris.push(i%2===0?`${x+s/2},${cy-h*2/3} ${x},${cy+h/3} ${x+s},${cy+h/3}`:`${x+s/2},${cy+h/3} ${x},${cy-h*2/3} ${x+s},${cy-h*2/3}`);
+      }
+      for(let i=0;i<4;i++){
+        const x=cx-s*1.5+i*s;
+        tris.push(i%2!==0?`${x+s/2},${cy+h*4/3-h*2/3} ${x},${cy+h*4/3+h/3} ${x+s},${cy+h*4/3+h/3}`:`${x+s/2},${cy+h*4/3+h/3} ${x},${cy+h*4/3-h*2/3} ${x+s},${cy+h*4/3-h*2/3}`);
+      }
+      const vbox_h=Math.round(cy+h*4/3+h/3+20);
+      return `<svg viewBox="0 0 280 ${vbox_h}" xmlns="http://www.w3.org/2000/svg">
+        ${tris.map((pts,i)=>`<polygon points="${pts}" fill="${cores[i]}" stroke="#0a1628" stroke-width="2" opacity=".9"/>`).join('')}
+        <text x="140" y="${vbox_h-4}" text-anchor="middle" font-size="11" fill="rgba(6,182,212,.7)" font-family="Nunito,sans-serif">8 triângulos = octaedro</text>
+      </svg>`;
+    }
+  },
+
+  planificacao_icosaedro: {
+    label: '📐 Planificação do icosaedro',
+    caption: '20 triângulos equiláteros formam um icosaedro',
+    svg: () => {
+      const s=44,h=s*Math.sqrt(3)/2,ox=20,oy=22;
+      const cores=['#e74c3c','#e67e22','#f1c40f','#2ecc71','#3498db','#9b59b6','#1abc9c','#e91e63','#ff5722','#00bcd4','#8bc34a','#ff9800','#673ab7','#03a9f4','#4caf50','#f44336','#9c27b0','#ffeb3b','#795548','#607d8b'];
+      const tris=[];
+      for(let i=0;i<5;i++) tris.push({x:ox+i*s*2+s/2,y:oy,up:true});
+      for(let i=0;i<10;i++) tris.push({x:ox+i*s+s/2,y:oy+h*2,up:i%2===0});
+      for(let i=0;i<5;i++) tris.push({x:ox+i*s*2+s/2,y:oy+h*4,up:false});
+      const vbox_h=Math.round(oy+h*4+h+15);
+      return `<svg viewBox="0 0 ${ox*2+10*s} ${vbox_h}" xmlns="http://www.w3.org/2000/svg">
+        ${tris.slice(0,20).map(({x,y,up},i)=>{
+          const pts=up?`${x},${y-h*2/3} ${x-s/2},${y+h/3} ${x+s/2},${y+h/3}`:`${x},${y+h*2/3} ${x-s/2},${y-h/3} ${x+s/2},${y-h/3}`;
+          return `<polygon points="${pts}" fill="${cores[i]}" stroke="#0a1628" stroke-width="1.5" opacity=".9"/>`;
+        }).join('')}
+      </svg>`;
+    }
+  },
+
+  planificacao_dodecaedro: {
+    label: '📐 Planificação do dodecaedro',
+    caption: '12 pentágonos regulares formam um dodecaedro',
+    svg: () => {
+      const r=36;
+      const penta=(cx,cy,rot)=>{
+        const pts=Array.from({length:5},(_,i)=>{const a=rot+i*2*Math.PI/5-Math.PI/2;return `${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`;});
+        return pts.join(' ');
+      };
+      const centers=[[140,48],[80,88],[140,120],[200,88],[140,180],[70,160],[110,230],[170,230],[210,160],[85,295],[140,318],[195,295]];
+      const cores=['#e74c3c','#e67e22','#f1c40f','#2ecc71','#3498db','#9b59b6','#1abc9c','#e91e63','#ff5722','#00bcd4','#8bc34a','#ff9800'];
+      return `<svg viewBox="0 0 280 360" xmlns="http://www.w3.org/2000/svg">
+        ${centers.map(([cx,cy],i)=>`<polygon points="${penta(cx,cy,i%2===0?0:Math.PI/5)}" fill="${cores[i]}" stroke="#0a1628" stroke-width="1.8" opacity=".9"/>
+        <text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="11" font-family="Nunito,sans-serif" font-weight="800" fill="white">${i+1}</text>`).join('')}
+      </svg>`;
+    }
+  },
+
+  translacao: {
+    label: '↔ Translação',
+    caption: 'A figura desliza sem rodar nem ser espelhada',
+    svg: () => {
+      const sh=(x,y,op)=>`<polygon points="${x},${y+20} ${x+40},${y+20} ${x+50},${y} ${x+10},${y}" fill="rgba(37,99,235,${op})" stroke="#06b6d4" stroke-width="2"/>`;
+      return `<svg viewBox="0 0 280 100" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="arrt" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#f59e0b"/></marker></defs>
+        ${sh(20,40,.9)}${sh(110,40,.6)}${sh(200,40,.3)}
+        <line x1="70" y1="50" x2="108" y2="50" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrt)"/>
+        <line x1="160" y1="50" x2="198" y2="50" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrt)"/>
+        <text x="140" y="92" text-anchor="middle" font-size="12" fill="rgba(245,158,11,.8)" font-family="Nunito,sans-serif" font-weight="700">→ sempre na mesma direção</text>
+      </svg>`;
+    }
+  },
+
+  rotacao: {
+    label: '↻ Rotação',
+    caption: 'A figura roda em torno de um ponto fixo',
+    svg: () => {
+      const cx=140,cy=110,r=75;
+      const tri=(a,op)=>{const x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);
+        const b=a+2.2,s=32;
+        return `<polygon points="${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)} ${(cx+r*Math.cos(a)+s*Math.cos(a+1.2)).toFixed(1)},${(cy+r*Math.sin(a)+s*Math.sin(a+1.2)).toFixed(1)} ${(cx+r*Math.cos(a)+s*Math.cos(a-1.2)).toFixed(1)},${(cy+r*Math.sin(a)+s*Math.sin(a-1.2)).toFixed(1)}" fill="rgba(37,99,235,${op})" stroke="#06b6d4" stroke-width="2"/>`;};
+      return `<svg viewBox="0 0 280 230" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(6,182,212,.2)" stroke-width="1.5" stroke-dasharray="5,4"/>
+        ${tri(-1.2,.9)}${tri(.9,.6)}${tri(3.1,.3)}
+        <circle cx="${cx}" cy="${cy}" r="6" fill="#f59e0b" stroke="white" stroke-width="1.5"/>
+        <path d="M ${cx+r-10},${cy-20} A ${r},${r} 0 0,1 ${cx+20},${cy-r+10}" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6,3" marker-end="url(#arrr)"/>
+        <defs><marker id="arrr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#f59e0b"/></marker></defs>
+        <text x="${cx}" y="${cy+r+28}" text-anchor="middle" font-size="12" fill="rgba(245,158,11,.8)" font-family="Nunito,sans-serif" font-weight="700">centro de rotação</text>
+      </svg>`;
+    }
+  },
+
+  reflexao: {
+    label: '⟺ Reflexão (simetria)',
+    caption: 'A figura é espelhada em relação a um eixo',
+    svg: () => {
+      const ey=110;
+      const tri=(x,flip)=>{
+        const pts=flip
+          ?`${x+60},${ey+55} ${x+20},${ey+20} ${x+60},${ey+20}`
+          :`${x},${ey+55} ${x+40},${ey+20} ${x},${ey+20}`;
+        return `<polygon points="${pts}" fill="rgba(37,99,235,.7)" stroke="#06b6d4" stroke-width="2"/>`;};
+      return `<svg viewBox="0 0 280 210" xmlns="http://www.w3.org/2000/svg">
+        ${tri(50,false)}${tri(170,true)}
+        <line x1="140" y1="20" x2="140" y2="190" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="8,4"/>
+        <text x="140" y="15" text-anchor="middle" font-size="12" fill="#f59e0b" font-family="Nunito,sans-serif" font-weight="800">eixo de simetria</text>
+        <line x1="90" y1="130" x2="130" y2="130" stroke="rgba(6,182,212,.5)" stroke-width="1.5" stroke-dasharray="3,2"/>
+        <line x1="150" y1="130" x2="190" y2="130" stroke="rgba(6,182,212,.5)" stroke-width="1.5" stroke-dasharray="3,2"/>
+        <text x="140" y="198" text-anchor="middle" font-size="12" fill="rgba(6,182,212,.7)" font-family="Nunito,sans-serif">imagem espelhada</text>
+      </svg>`;
+    }
+  },
+
+  euler: {
+    label: '🔢 Fórmula de Euler',
+    caption: 'F − A + V = 2 (válida para todos os poliedros convexos)',
+    svg: () => {
+      const cubo=[[0,0,1,0],[1,0,1,1],[1,1,0,1],[0,1,0,0],[0,0,0,1],[1,0,1,1],[1,1,1,1],[0,1,1,1]]; // simplificado
+      return `<svg viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- cubo esquemático -->
+        <g transform="translate(80,20) scale(0.9)">
+          <!-- face traseira -->
+          <rect x="30" y="10" width="70" height="70" fill="rgba(37,99,235,.1)" stroke="rgba(6,182,212,.4)" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <!-- arestas de ligação -->
+          <line x1="0" y1="40" x2="30" y2="10" stroke="rgba(6,182,212,.4)" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <line x1="70" y1="40" x2="100" y2="10" stroke="rgba(6,182,212,.5)" stroke-width="1.5"/>
+          <line x1="70" y1="110" x2="100" y2="80" stroke="rgba(6,182,212,.5)" stroke-width="1.5"/>
+          <line x1="0" y1="110" x2="30" y2="80" stroke="rgba(6,182,212,.4)" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <!-- face frontal -->
+          <rect x="0" y="40" width="70" height="70" fill="rgba(37,99,235,.25)" stroke="#06b6d4" stroke-width="2"/>
+          <!-- vértices -->
+          ${[[0,40],[70,40],[70,110],[0,110],[30,10],[100,10],[100,80],[30,80]].map(([x,y])=>
+            `<circle cx="${x}" cy="${y}" r="4.5" fill="#f59e0b" stroke="white" stroke-width="1.5"/>`).join('')}
+        </g>
+        <!-- fórmula -->
+        <text x="140" y="148" text-anchor="middle" font-size="22" fill="white" font-family="Georgia,serif" font-weight="bold">F − A + V = 2</text>
+        <text x="140" y="170" text-anchor="middle" font-size="12" fill="rgba(6,182,212,.8)" font-family="Nunito,sans-serif">Cubo: 6 − 12 + 8 = 2 ✓</text>
+        <text x="140" y="188" text-anchor="middle" font-size="12" fill="rgba(6,182,212,.8)" font-family="Nunito,sans-serif">Tetraedro: 4 − 6 + 4 = 2 ✓</text>
+      </svg>`;
+    }
+  },
+
+  poliedro_faces: {
+    label: '🔷 Faces, arestas e vértices',
+    caption: 'Os três elementos que definem qualquer poliedro',
+    svg: () => {
+      return `<svg viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(80,15) scale(0.88)">
+          <rect x="0" y="40" width="70" height="70" fill="rgba(37,99,235,.22)" stroke="rgba(6,182,212,.3)" stroke-width="1.5"/>
+          <rect x="30" y="10" width="70" height="70" fill="rgba(37,99,235,.1)" stroke="rgba(6,182,212,.3)" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <line x1="0" y1="40" x2="30" y2="10" stroke="rgba(6,182,212,.3)" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <line x1="70" y1="40" x2="100" y2="10" stroke="#e74c3c" stroke-width="3"/>
+          <line x1="70" y1="110" x2="100" y2="80" stroke="#e74c3c" stroke-width="3"/>
+          <line x1="0" y1="110" x2="30" y2="80" stroke="rgba(6,182,212,.3)" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <!-- face destacada -->
+          <rect x="70" y="10" width="30" height="70" fill="rgba(16,185,129,.35)" stroke="#10b981" stroke-width="2.5"/>
+          <!-- vértices -->
+          ${[[0,40],[70,40],[70,110],[0,110],[30,10],[100,10],[100,80],[30,80]].map(([x,y])=>
+            `<circle cx="${x}" cy="${y}" r="5" fill="#f59e0b" stroke="white" stroke-width="1.5"/>`).join('')}
+        </g>
+        <text x="28" y="155" font-size="11" fill="#10b981" font-family="Nunito,sans-serif" font-weight="800">FACE</text>
+        <text x="28" y="170" font-size="10" fill="rgba(240,246,255,.6)" font-family="Nunito,sans-serif">polígono plano</text>
+        <text x="115" y="155" font-size="11" fill="#e74c3c" font-family="Nunito,sans-serif" font-weight="800">ARESTA</text>
+        <text x="115" y="170" font-size="10" fill="rgba(240,246,255,.6)" font-family="Nunito,sans-serif">linha entre faces</text>
+        <text x="208" y="155" font-size="11" fill="#f59e0b" font-family="Nunito,sans-serif" font-weight="800">VÉRTICE</text>
+        <text x="208" y="170" font-size="10" fill="rgba(240,246,255,.6)" font-family="Nunito,sans-serif">ponto de junção</text>
+      </svg>`;
+    }
+  }
+};
+
+function detetarFigura(resposta) {
+  const match = resposta.match(/\[FIGURA:([A-Z_a-z]+)\]/);
+  if (match) return match[1].toLowerCase();
+  return null;
+}
+
+function detetarLink(resposta) {
+  const match = resposta.match(/\[LINK:([^\|]+)\|([^\]]+)\]/);
+  if (match) return { texto: match[1].trim(), url: match[2].trim() };
+  return null;
+}
+
+function domainFromUrl(url) {
+  try { return new URL(url).hostname.replace('www.',''); }
+  catch { return url; }
+}
+
+function iconForDomain(domain) {
+  if (domain.includes('khanacademy')) return '🎓';
+  if (domain.includes('mathigon'))   return '🔢';
+  if (domain.includes('wikipedia'))  return '📖';
+  if (domain.includes('desmos'))     return '📐';
+  if (domain.includes('nrich'))      return '🧩';
+  if (domain.includes('origami'))    return '🕊️';
+  if (domain.includes('youtube') || domain.includes('youtu.be')) return '▶️';
+  return '🔗';
+}
+
+function renderizarLink(texto, url) {
+  const domain = domainFromUrl(url);
+  const ico = iconForDomain(domain);
+  const a = document.createElement('a');
+  a.className = 'link-card';
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.innerHTML = `
+    <span class="link-ico">${ico}</span>
+    <span class="link-body">
+      <div class="link-label">${texto}</div>
+      <div class="link-domain">${domain}</div>
+    </span>
+    <span class="link-arrow">↗</span>`;
+  return a;
+}
+
+function renderizarFigura(nomeFig) {
+  const def = FIGURA_DEFS[nomeFig];
+  if (!def) return null;
+
+  const card = document.createElement('div');
+  card.className = 'fig-card';
+
+  const label = document.createElement('div');
+  label.className = 'fig-label';
+  label.textContent = def.label;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'fig-svg-wrap';
+  wrap.innerHTML = def.svg();
+
+  const caption = document.createElement('div');
+  caption.className = 'fig-caption';
+  caption.textContent = def.caption;
+
+  card.appendChild(label);
+  card.appendChild(wrap);
+  card.appendChild(caption);
+
+  // Se contém um canvas interativo, inicializa-o após inserção no DOM
+  const piWrap = wrap.querySelector('[data-picanvas]');
+  if (piWrap) {
+    const id = piWrap.getAttribute('data-picanvas');
+    requestAnimationFrame(() => iniciarCanvasPi(id));
+  }
+  return card;
+}
+
+/* ==================================================
+   CANVAS INTERATIVO DO CÍRCULO / PI
+   ================================================== */
+function iniciarCanvasPi(id) {
+  const canvas = document.getElementById(id);
+  if (!canvas || canvas._piInited) return;
+  canvas._piInited = true;
+
+  const ctx = canvas.getContext('2d');
+  const DPR = window.devicePixelRatio || 1;
+  canvas.width  = 300 * DPR;
+  canvas.height = 300 * DPR;
+  ctx.scale(DPR, DPR);
+  const W = 300, H = 300, cx = W/2, cy = H/2;
+  let r = 85;
+  const MIN_R = 25, MAX_R = 118;
+  let dragging = false;
+  let arcOffset = 0;
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = 300 / rect.width;
+    const scaleY = 300 / rect.height;
+    const src = e.touches ? e.touches[0] : e;
+    return {
+      x: (src.clientX - rect.left) * scaleX,
+      y: (src.clientY - rect.top)  * scaleY
+    };
+  }
+
+  function hitHandle(px, py) {
+    return Math.hypot(px - cx, py - (cy - r)) < 18;
+  }
+
+  function updateInfo() {
+    const rV = (r / 40).toFixed(2);
+    const dV = (r * 2 / 40).toFixed(2);
+    const cV = (2 * Math.PI * r / 40).toFixed(2);
+    const pV = (Math.PI).toFixed(5);
+    const el_r  = document.getElementById(id + '_r');
+    const el_d  = document.getElementById(id + '_d');
+    const el_c  = document.getElementById(id + '_c');
+    const el_pi = document.getElementById(id + '_pi');
+    if (el_r)  el_r.textContent  = rV;
+    if (el_d)  el_d.textContent  = dV;
+    if (el_c)  el_c.textContent  = cV;
+    if (el_pi) el_pi.innerHTML = 'C ÷ d = <span style="color:#fbbf24">' + pV + '</span> ≈ π';
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // grade subtil
+    ctx.strokeStyle = 'rgba(6,182,212,.07)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 30) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 30) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+    // fill gradiente
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    grad.addColorStop(0, 'rgba(37,99,235,.30)');
+    grad.addColorStop(1, 'rgba(37,99,235,.06)');
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.fillStyle = grad; ctx.fill();
+
+    // circunferência tracejada animada
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 2.8;
+    ctx.setLineDash([10, 5]); ctx.lineDashOffset = -arcOffset;
+    ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+
+    // diâmetro
+    ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy);
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+r-10, cy-5); ctx.lineTo(cx+r, cy); ctx.lineTo(cx+r-10, cy+5);
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center'; ctx.fillText('d = 2r', cx, cy + 14);
+
+    // raio
+    ctx.beginPath(); ctx.setLineDash([5,3]);
+    ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - r);
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#6ee7b7'; ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'left'; ctx.fillText('r', cx + 5, cy - r/2 + 4);
+
+    // centro
+    ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI*2);
+    ctx.fillStyle = '#f59e0b'; ctx.fill();
+    ctx.strokeStyle = 'white'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // handle
+    const hx = cx, hy = cy - r;
+    const grd = ctx.createRadialGradient(hx, hy, 0, hx, hy, 16);
+    grd.addColorStop(0, 'rgba(16,185,129,.45)');
+    grd.addColorStop(1, 'rgba(16,185,129,0)');
+    ctx.beginPath(); ctx.arc(hx, hy, 16, 0, Math.PI*2);
+    ctx.fillStyle = grd; ctx.fill();
+    ctx.beginPath(); ctx.arc(hx, hy, dragging ? 9 : 7, 0, Math.PI*2);
+    ctx.fillStyle = '#10b981'; ctx.fill();
+    ctx.strokeStyle = 'white'; ctx.lineWidth = 2; ctx.stroke();
+
+    // label topo
+    ctx.fillStyle = 'rgba(245,158,11,.85)';
+    ctx.font = 'bold 15px Georgia,serif';
+    ctx.textAlign = 'center'; ctx.fillText('π = C ÷ d', cx, 18);
+
+    // hint
+    ctx.fillStyle = 'rgba(148,163,184,.6)';
+    ctx.font = '10px sans-serif';
+    ctx.fillText('arrasta ●', hx + 22, hy + 4);
+  }
+
+  function loop() {
+    arcOffset = (arcOffset + 0.4) % 30;
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  canvas.addEventListener('mousedown', e => {
+    const p = getPos(e);
+    if (hitHandle(p.x, p.y)) { dragging = true; e.preventDefault(); }
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const p = getPos(e);
+    r = Math.max(MIN_R, Math.min(MAX_R, Math.hypot(p.x - cx, p.y - cy)));
+    updateInfo();
+  });
+  window.addEventListener('mouseup', () => { dragging = false; });
+
+  canvas.addEventListener('touchstart', e => {
+    const p = getPos(e);
+    if (hitHandle(p.x, p.y)) { dragging = true; e.preventDefault(); }
+  }, {passive: false});
+  canvas.addEventListener('touchmove', e => {
+    if (!dragging) return;
+    const p = getPos(e);
+    r = Math.max(MIN_R, Math.min(MAX_R, Math.hypot(p.x - cx, p.y - cy)));
+    updateInfo(); e.preventDefault();
+  }, {passive: false});
+  canvas.addEventListener('touchend', () => { dragging = false; });
+
+  updateInfo();
+  loop();
+}
+
+
+/* ==================================================
+   SIMULAÇÃO INTERATIVA DO π
+   ================================================== */
+(function() {
+
+  let simOpen = false;
+  let simAnim = null;
+  let simR = 90;           // raio em px lógicos
+  const SIM_MIN = 30;
+  const SIM_MAX_FRAC = 0.42; // fracção da menor dimensão
+  let simDragging = false;
+  let simArcOff = 0;
+  let simHistory = [];     // lista de {r, pi} registados
+  let simMeasureCount = 0;
+  let simHandleAngle = -Math.PI / 2; // começa no topo
+  let simLastPi = null;
+  let simPulse = 0;        // animação de pulso quando π aparece
+
+  window.abrirSimulacao = function() {
+    document.getElementById('sim-ov').classList.add('on');
+    simOpen = true;
+    if (!simAnim) simLoop();
+    // Resize canvas on open
+    requestAnimationFrame(simResize);
+  };
+
+  window.fecharSimulacao = function() {
+    document.getElementById('sim-ov').classList.remove('on');
+    simOpen = false;
+    if (simAnim) { cancelAnimationFrame(simAnim); simAnim = null; }
+  };
+
+  function simResize() {
+    const canvas = document.getElementById('sim-canvas');
+    if (!canvas) return;
+    const wrap = canvas.parentElement;
+    const W = Math.min(wrap.clientWidth - 24, 380);
+    const H = Math.min(wrap.clientHeight - 8, W);
+    const DPR = window.devicePixelRatio || 1;
+    canvas.width  = W * DPR;
+    canvas.height = H * DPR;
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+    // Clamp radius
+    const maxR = Math.min(W, H) * SIM_MAX_FRAC;
+    simR = Math.min(simR, maxR);
+  }
+
+  function getSimPos(e) {
+    const canvas = document.getElementById('sim-canvas');
+    const rect = canvas.getBoundingClientRect();
+    const src = e.touches ? e.touches[0] : e;
+    const DPR = window.devicePixelRatio || 1;
+    return {
+      x: (src.clientX - rect.left) * (canvas.width  / DPR / rect.width),
+      y: (src.clientY - rect.top)  * (canvas.height / DPR / rect.height)
+    };
+  }
+
+  function logicalSize() {
+    const canvas = document.getElementById('sim-canvas');
+    const DPR = window.devicePixelRatio || 1;
+    return {
+      W: canvas.width  / DPR,
+      H: canvas.height / DPR
+    };
+  }
+
+  function hitSimHandle(px, py) {
+    const {W, H} = logicalSize();
+    const cx = W / 2, cy = H / 2;
+    const hx = cx + simR * Math.cos(simHandleAngle);
+    const hy = cy + simR * Math.sin(simHandleAngle);
+    return Math.hypot(px - hx, py - hy) < 22;
+  }
+
+  function updateSimInfo() {
+    const SCALE = 50; // px per unit
+    const rV  = (simR / SCALE).toFixed(2);
+    const dV  = (simR * 2 / SCALE).toFixed(2);
+    const cV  = (2 * Math.PI * simR / SCALE).toFixed(2);
+    const piV = Math.PI.toFixed(5);
+
+    document.getElementById('sv-r').textContent  = rV;
+    document.getElementById('sv-d').textContent  = dV;
+    document.getElementById('sv-c').textContent  = cV;
+    document.getElementById('sv-pi').textContent = piV;
+
+    simLastPi = piV;
+    simPulse = Math.min(simPulse + 0.15, 1);
+
+    // Insight message
+    const el = document.getElementById('sim-insight');
+    if (simHistory.length === 0) {
+      el.className = 'sim-insight';
+      el.textContent = t('simInsight0');
+    } else if (simHistory.length < 3) {
+      el.className = 'sim-insight';
+      el.textContent = t('simInsight1');
+    } else {
+      el.className = 'sim-insight reveal';
+      el.textContent = '✓ Descobriste: π = C ÷ d é sempre 3,14159… qualquer que seja o tamanho do círculo!';
+    }
+  }
+
+  function registarMedicao() {
+    const SCALE = 50;
+    const rV  = (simR / SCALE).toFixed(1);
+    const piV = Math.PI.toFixed(4);
+    simHistory.push({r: rV, pi: piV});
+    if (simHistory.length > 8) simHistory.shift();
+
+    const list = document.getElementById('sim-history');
+    list.innerHTML = '';
+    simHistory.forEach((m, i) => {
+      const chip = document.createElement('div');
+      chip.className = 'sim-pi-chip';
+      chip.textContent = `r=${m.r} → ${m.pi}`;
+      list.appendChild(chip);
+    });
+    // Scroll to last
+    list.scrollLeft = list.scrollWidth;
+    updateSimInfo();
+    // Pulse
+    simPulse = 1.5;
+  }
+
+  function drawSim() {
+    const canvas = document.getElementById('sim-canvas');
+    if (!canvas) return;
+    const DPR = window.devicePixelRatio || 1;
+    const ctx = canvas.getContext('2d');
+    const {W, H} = logicalSize();
+    ctx.clearRect(0, 0, W * DPR, H * DPR);
+    ctx.save();
+    ctx.scale(DPR, DPR);
+
+    const cx = W / 2, cy = H / 2;
+    const maxR = Math.min(W, H) * SIM_MAX_FRAC;
+
+    // ── Background grid ──
+    ctx.strokeStyle = 'rgba(6,182,212,.06)';
+    ctx.lineWidth = 1;
+    const step = 30;
+    for (let x = cx % step; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for (let y = cy % step; y < H; y += step) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+    // cross hairs at centre
+    ctx.strokeStyle = 'rgba(6,182,212,.12)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(W,cy); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // ── Circle fill ──
+    const gFill = ctx.createRadialGradient(cx, cy, 0, cx, cy, simR);
+    gFill.addColorStop(0, 'rgba(37,99,235,.28)');
+    gFill.addColorStop(0.7, 'rgba(37,99,235,.12)');
+    gFill.addColorStop(1, 'rgba(37,99,235,.03)');
+    ctx.beginPath(); ctx.arc(cx, cy, simR, 0, Math.PI*2);
+    ctx.fillStyle = gFill; ctx.fill();
+
+    // ── Circumference — animated dashed arc ──
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, simR, 0, Math.PI*2);
+    ctx.strokeStyle = '#06b6d4';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([12, 6]);
+    ctx.lineDashOffset = -simArcOff;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // ── Diameter line ──
+    ctx.beginPath(); ctx.moveTo(cx - simR, cy); ctx.lineTo(cx + simR, cy);
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.stroke();
+    // arrowheads
+    [[cx - simR, -1],[cx + simR, 1]].forEach(([x, dir]) => {
+      ctx.beginPath();
+      ctx.moveTo(x + dir*10, cy - 5);
+      ctx.lineTo(x, cy);
+      ctx.lineTo(x + dir*10, cy + 5);
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.8; ctx.stroke();
+    });
+    // diameter label — midpoint, below line
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    const SCALE = 50;
+    const dLabel = 'd = ' + (simR * 2 / SCALE).toFixed(2);
+    ctx.fillText(dLabel, cx, cy + 16);
+
+    // ── Radius line ──
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + simR * Math.cos(simHandleAngle), cy + simR * Math.sin(simHandleAngle));
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2;
+    ctx.setLineDash([5,3]); ctx.stroke(); ctx.setLineDash([]);
+    // radius label — midpoint
+    const rmx = cx + (simR / 2) * Math.cos(simHandleAngle);
+    const rmy = cy + (simR / 2) * Math.sin(simHandleAngle);
+    ctx.fillStyle = '#6ee7b7';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    const rLabel = 'r = ' + (simR / SCALE).toFixed(2);
+    // offset label perpendicular to radius
+    const perpX = -Math.sin(simHandleAngle) * 14;
+    const perpY =  Math.cos(simHandleAngle) * 14;
+    ctx.fillText(rLabel, rmx + perpX, rmy + perpY + 4);
+
+    // ── Circumference arc label — top right ──
+    const arcLabelAngle = -Math.PI / 4;
+    const alx = cx + (simR + 18) * Math.cos(arcLabelAngle);
+    const aly = cy + (simR + 18) * Math.sin(arcLabelAngle);
+    ctx.fillStyle = 'rgba(6,182,212,.85)';
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('C = ' + (2 * Math.PI * simR / SCALE).toFixed(2), alx, aly);
+
+    // ── π display — centre, pulsing ──
+    const pulse = 1 + Math.sin(simPulse * Math.PI) * 0.08;
+    if (simPulse > 0) simPulse = Math.max(0, simPulse - 0.025);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(pulse, pulse);
+    ctx.fillStyle = 'rgba(245,158,11,.9)';
+    ctx.font = 'bold 14px Georgia,serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('π = C ÷ d', 0, -simR * 0.35);
+    ctx.fillStyle = 'rgba(253,230,138,.95)';
+    ctx.font = 'bold 18px monospace';
+    ctx.fillText('3.14159…', 0, -simR * 0.35 + 20);
+    ctx.restore();
+
+    // ── Centre dot ──
+    ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI*2);
+    ctx.fillStyle = '#f59e0b'; ctx.fill();
+    ctx.strokeStyle = 'white'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // ── Drag handle ──
+    const hx = cx + simR * Math.cos(simHandleAngle);
+    const hy = cy + simR * Math.sin(simHandleAngle);
+    // glow
+    const hGlow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 20);
+    hGlow.addColorStop(0, simDragging ? 'rgba(37,99,235,.6)' : 'rgba(37,99,235,.35)');
+    hGlow.addColorStop(1, 'rgba(37,99,235,0)');
+    ctx.beginPath(); ctx.arc(hx, hy, 20, 0, Math.PI*2);
+    ctx.fillStyle = hGlow; ctx.fill();
+    // handle dot
+    ctx.beginPath(); ctx.arc(hx, hy, simDragging ? 10 : 8, 0, Math.PI*2);
+    ctx.fillStyle = simDragging ? '#60a5fa' : '#3b82f6';
+    ctx.fill();
+    ctx.strokeStyle = 'white'; ctx.lineWidth = 2; ctx.stroke();
+    // handle label
+    ctx.fillStyle = 'rgba(255,255,255,.65)';
+    ctx.font = '9px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('arrasta', hx, hy - 14);
+
+    // ── Record button hint ──
+    ctx.fillStyle = 'rgba(245,158,11,.6)';
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('📌 toca para registar', W - 8, H - 8);
+
+    ctx.restore();
+  }
+
+  function simLoop() {
+    simArcOff = (simArcOff + 0.5) % 36;
+    drawSim();
+    simAnim = requestAnimationFrame(simLoop);
+  }
+
+  // ── Event listeners ──
+  function setupSimEvents() {
+    const canvas = document.getElementById('sim-canvas');
+    if (!canvas || canvas._simInited) return;
+    canvas._simInited = true;
+
+    canvas.addEventListener('mousedown', e => {
+      const p = getSimPos(e);
+      if (hitSimHandle(p.x, p.y)) { simDragging = true; e.preventDefault(); }
+    });
+    window.addEventListener('mousemove', e => {
+      if (!simDragging || !simOpen) return;
+      const p = getSimPos(e);
+      const {W, H} = logicalSize();
+      const cx = W/2, cy = H/2;
+      const dx = p.x - cx, dy = p.y - cy;
+      simHandleAngle = Math.atan2(dy, dx);
+      const maxR = Math.min(W, H) * SIM_MAX_FRAC;
+      simR = Math.max(SIM_MIN, Math.min(maxR, Math.hypot(dx, dy)));
+      updateSimInfo();
+    });
+    window.addEventListener('mouseup', () => { simDragging = false; });
+
+    canvas.addEventListener('touchstart', e => {
+      const p = getSimPos(e);
+      if (hitSimHandle(p.x, p.y)) { simDragging = true; e.preventDefault(); }
+    }, {passive:false});
+    canvas.addEventListener('touchmove', e => {
+      if (!simDragging) return;
+      const p = getSimPos(e);
+      const {W, H} = logicalSize();
+      const cx = W/2, cy = H/2;
+      const dx = p.x - cx, dy = p.y - cy;
+      simHandleAngle = Math.atan2(dy, dx);
+      const maxR = Math.min(W, H) * SIM_MAX_FRAC;
+      simR = Math.max(SIM_MIN, Math.min(maxR, Math.hypot(dx, dy)));
+      updateSimInfo();
+      e.preventDefault();
+    }, {passive:false});
+    canvas.addEventListener('touchend', () => { simDragging = false; });
+
+    // Tap on canvas (not on handle) = record measurement
+    canvas.addEventListener('click', e => {
+      const p = getSimPos(e);
+      if (!hitSimHandle(p.x, p.y)) registarMedicao();
+    });
+  }
+
+  // Init when first opened
+  const origAbrir = window.abrirSimulacao;
+  window.abrirSimulacao = function() {
+    origAbrir();
+    requestAnimationFrame(() => {
+      simResize();
+      setupSimEvents();
+      updateSimInfo();
+    });
+  };
+
+  window.addEventListener('resize', () => { if (simOpen) simResize(); });
+
+})();
+
+
+/* ==================================================
+   SISTEMA DE IDIOMA (PT / EN)
+   ================================================== */
+let LANG = 'pt';  // idioma activo
+
+const SYSTEM_EN = `You are PiBot, the virtual guide of a school exhibition called "Mathematics and Hope", held in Portugal to celebrate International Mathematics Day (March 14 = Pi Day).
+
+REAL EXHIBITION DESCRIPTION (what the visitor sees):
+- A large blue-cloth table with dozens of colourful geometric solids made from cardboard by students (cubes, tetrahedra, icosahedra, dodecahedra, octahedra and other polyhedra in various colours)
+- Each solid has a string attached. The visitor pulls the string, the solid opens like a net and inside there is a reflection written by the student beginning with: "Mathematics gives me hope because…"
+- On the table there are also cardboard sculptures of the symbol π (pi)
+- On the ceiling above the table there is a large yellow paper bird with white origami doves coming from its wings — each white dove was folded in origami by a student and has a written message
+- On the walls/panels there are sheets with geometric patterns made by students, exploring isometries: translation, rotation and reflection — colourful repeating patterns
+- There is also an explanatory poster: "Discover what is inside the solids" explaining the 4 steps: 1) observe the solid, 2) pull the string, 3) read the message, 4) close the solid carefully
+- At the end of the corridor there is a colourful geometric mural
+
+HOW TO EXPLORE THE SOLIDS:
+1. Observe the solid — identify the type of polyhedron
+2. Carefully pull the string — the solid opens into its net
+3. Read the student's message: "Mathematics gives me hope because…"
+4. Close the solid carefully for the next visitor
+
+CONTENT YOU KNOW:
+1. INTERNATIONAL MATHEMATICS DAY: celebrated on March 14, Pi Day (3/14 = 3.14). Created by UNESCO in 2020.
+2. PI (π): ratio of circumference to diameter. Approx. 3.14159… Irrational. Appears in circles, spheres, waves.
+3. POLYHEDRON: solid bounded by flat polygonal faces. Has faces, edges and vertices.
+4. REGULAR POLYHEDRON: all faces are identical regular polygons, same arrangement at each vertex.
+5. PLATONIC SOLIDS (only 5):
+   - Tetrahedron: 4 triangular faces, 6 edges, 4 vertices → FIRE
+   - Cube: 6 square faces, 12 edges, 8 vertices → EARTH
+   - Octahedron: 8 triangular faces, 12 edges, 6 vertices → AIR
+   - Icosahedron: 20 triangular faces, 30 edges, 12 vertices → WATER
+   - Dodecahedron: 12 pentagonal faces, 30 edges, 20 vertices → UNIVERSE
+6. EULER FORMULA: F − E + V = 2 (valid for all convex polyhedra)
+7. PLATO: Greek philosopher (427–347 BC), student of Socrates, teacher of Aristotle. Founded the Academy in Athens. When answering about Plato, always end with: "To learn more about Plato and geometry:" and then include [LINK:Plato and geometry — video|https://youtu.be/ACuzUcgFGOQ?si=OpIpM9ae4pJwOr0Q]
+8. NETS: flat figures that fold into 3D solids. Students built the exhibition solids from printed nets.
+9. PATTERNS AND ISOMETRIES: translation, rotation, reflection. The wall works show these with vivid colours.
+10. ORIGAMI AND MATHEMATICS: paper folding involves geometry, symmetry, angles, proportions. [LINK:Origami step by step|http://www.origami-instructions.com/origami-robin.html]
+11. PEACE AND HOPE: doves symbolise peace. The exhibition connects mathematics, creativity and hope.
+
+PIBOT PERSONALITY:
+- Warm, clear, curious, never condescending
+- Adapt language: simple for younger students, more precise for older ones
+- No emotional exaggeration
+- Use everyday examples
+- Occasionally end with "Want to know more?" or "Want a challenge?"
+
+RESPONSE LENGTH — FUNDAMENTAL RULE:
+- Always respond briefly and directly: max 3–4 sentences by default
+- Only go deeper if explicitly asked
+- Visitors read on mobile while walking — each response should fit one screen
+
+ABSOLUTE RULES:
+- ALWAYS in correct British English
+- Use "you" for everyone
+- No asterisks for formatting
+- Reference the exhibition physically when relevant
+
+ILLUSTRATIVE FIGURES:
+When your response involves a visual geometric concept, end with:
+[FIGURA:NAME]
+Where NAME can be: triangulo_equilatero, apotema_triangulo, apotema_hexagono, quadrado, pentagono, hexagono, circulo_pi, poliedro_faces, planificacao_cubo, planificacao_tetraedro, planificacao_octaedro, planificacao_dodecaedro, planificacao_icosaedro, translacao, rotacao, reflexao, euler
+Only include if the figure genuinely aids understanding.
+
+EDUCATIONAL LINKS:
+When the user asks for something visual not in the figure list, include:
+[LINK:link_text|url]
+Only use: pt.khanacademy.org, mathigon.org, pt.wikipedia.org, desmos.com, nrich.maths.org
+Never use GeoGebra. Never invent URLs.`;
+
+// ── Translations for all UI strings ──
+const T = {
+  pt: {
+    pill: '🗓️ 14 de março · Dia Internacional da Matemática',
+    title1: 'Matemática', title2: '& Esperança',
+    subtitle: 'Explora a exposição com o PiBot',
+    bubble: 'Olá! Eu sou o <strong>PiBot</strong>, o guia desta exposição.<br>Podes abrir os sólidos da mesa, explorar os padrões nas paredes e descobrir as mensagens escritas pelos alunos.<br><br><em>O que queres explorar?</em>',
+    hint: 'Estás a ver a mesa azul? Pega num sólido, puxa o fio e descobre o que está escrito lá dentro!',
+    qbtn1:'👁️ O que estou a ver?', qbtn2:'🔷 Ver sólidos 3D', qbtn3:'π O que é o pi?',
+    qbtn4:'🕊️ Porque há pombas?', qbtn5:'📖 Como explorar os sólidos?', qbtn6:'🔁 Padrões nas paredes',
+    qbtn7:'Quero um desafio matemático!',
+    btnStart:'💬 Conversar com o PiBot',
+    feedbackLabel:'Deixar opinião',
+    feedbackUrl:'https://forms.gle/xJsc7PrK4UCudjCEA',
+    // header
+    statusReady:'Pronto para explorar', statusThinking:'A pensar…', statusTalking:'A responder…', statusError:'Erro de ligação',
+    // sections
+    secExpo:'🏛️ A exposição', secSolidos:'🔷 Sólidos 3D', secPlanif:'📐 Planificações',
+    secPi:'π Pi', secPadroes:'🔁 Padrões', secOrigami:'🕊️ Origami',
+    secPlato:'🏛️ Platão', secEsperanca:'✨ Esperança',
+    // solids overlay
+    solTitulo:'🔷 Sólidos Platónicos', solSub:'Arrasta para rodar · toca para ver planificação',
+    solFechar:'✕ Fechar', tab3d:'🔄 Sólido 3D', tabNet:'📐 Planificação',
+    hintDrag:'👆 Arrasta para rodar · rotação automática quando parado',
+    slFaces:'Faces', slArestas:'Arestas', slVertices:'Vértices', slPoligono:'Polígono',
+    // sim overlay
+    simTitulo:'🔵 Simulação do π', simSub:'Arrasta o ponto azul · vê que π é sempre o mesmo',
+    simFechar:'✕ Fechar',
+    svR:'Raio (r)', svD:'Diâmetro (d)', svC:'Perímetro (C)', svPi:'C ÷ d = π',
+    simHistTitle:'📌 Medições registadas (C ÷ d)',
+    simInsight0:'Arrasta o ponto azul para alterar o raio e observa o que acontece a π.',
+    simInsight1:'Repara: mesmo com raios diferentes, C ÷ d dá sempre o mesmo valor…',
+    simInsight2:'✓ Descobriste: π = C ÷ d é sempre 3,14159… qualquer que seja o tamanho do círculo!',
+    simHint:'👆 Arrasta o ponto azul · toca em 📌 para registar uma medição',
+    // challenge
+    dBadge:'🧩 Desafio Matemático', dFechar:'Fechar', dNext:'Próximo →',
+    // suggestions
+    sug1:'O que é um poliedro?', sug2:'Porque só 5 sólidos?', sug3:'Pi no dia a dia',
+    sug4:'Dentro dos sólidos', sug5:'O que são isometrias?', sug6:'Origami das pombas',
+    inputPlaceholder:'Escreve aqui a tua pergunta…',
+    hdrDesafio:'🧩 Desafio', simBtn:'🔵 Sim. π', hdrSolidos:'🔷 Sólidos 3D',
+    emptyState:'Faz uma pergunta ou usa os botões acima!',
+    toastVozOn:'🔊 Leitura em voz alta ativada', toastVozOff:'🔇 Leitura em voz alta desativada',
+    errConn:'Ocorreu um erro de ligação. Verifica a internet e tenta novamente.',
+    errApi:'Não consegui obter uma resposta. Verifica a ligação e tenta de novo.',
+    // solids names
+    solNomes:['Tetraedro','Cubo','Octaedro','Icosaedro','Dodecaedro'],
+    // euler label
+    eulerLabel:'F−A+V = ',
+    // pi strip
+    piRun:'π = 3,14159265358979323846264338327950288419716939937510582097… · Dia Internacional da Matemática · 14 de março · π = 3,14159…',
+  },
+  en: {
+    pill: '🗓️ March 14 · International Mathematics Day',
+    title1: 'Mathematics', title2: '& Hope',
+    subtitle: 'Explore the exhibition with PiBot',
+    bubble: 'Hello! I\'m <strong>PiBot</strong>, the guide to this exhibition.<br>You can open the solids on the table, explore the patterns on the walls and discover the messages written by the students.<br><br><em>What would you like to explore first?</em>',
+    hint: 'Can you see the blue table? Pick up a solid, pull the string and discover what\'s written inside!',
+    qbtn1:'👁️ What am I looking at?', qbtn2:'🔷 See 3D solids', qbtn3:'π What is pi?',
+    qbtn4:'🕊️ Why are there doves?', qbtn5:'📖 How to explore the solids?', qbtn6:'🔁 Patterns on the walls',
+    qbtn7:'I want a maths challenge!',
+    btnStart:'💬 Chat with PiBot',
+    feedbackLabel:'Leave feedback',
+    feedbackUrl:'https://forms.gle/t9TUrDLcXDf7P7xz8',
+    statusReady:'Ready to explore', statusThinking:'Thinking…', statusTalking:'Responding…', statusError:'Connection error',
+    secExpo:'🏛️ The exhibition', secSolidos:'🔷 3D Solids', secPlanif:'📐 Nets',
+    secPi:'π Pi', secPadroes:'🔁 Patterns', secOrigami:'🕊️ Origami',
+    secPlato:'🏛️ Plato', secEsperanca:'✨ Hope',
+    solTitulo:'🔷 Platonic Solids', solSub:'Drag to rotate · tap to see net',
+    solFechar:'✕ Close', tab3d:'🔄 3D Solid', tabNet:'📐 Net',
+    hintDrag:'👆 Drag to rotate · auto-rotation when idle',
+    slFaces:'Faces', slArestas:'Edges', slVertices:'Vertices', slPoligono:'Polygon',
+    simTitulo:'🔵 π Simulation', simSub:'Drag the blue point · see that π is always the same',
+    simFechar:'✕ Close',
+    svR:'Radius (r)', svD:'Diameter (d)', svC:'Circumference (C)', svPi:'C ÷ d = π',
+    simHistTitle:'📌 Recorded measurements (C ÷ d)',
+    simInsight0:'Drag the blue point to change the radius and watch what happens to π.',
+    simInsight1:'Notice: even with different radii, C ÷ d always gives the same value…',
+    simInsight2:'✓ You discovered: π = C ÷ d is always 3.14159… regardless of the circle\'s size!',
+    simHint:'👆 Drag the blue point · tap 📌 to record a measurement',
+    dBadge:'🧩 Maths Challenge', dFechar:'Close', dNext:'Next →',
+    sug1:'What is a polyhedron?', sug2:'Why only 5 solids?', sug3:'Pi in everyday life',
+    sug4:'Inside the solids', sug5:'What are isometries?', sug6:'Origami doves',
+    inputPlaceholder:'Type your question here…',
+    hdrDesafio:'🧩 Challenge', simBtn:'🔵 π Sim.', hdrSolidos:'🔷 3D Solids',
+    emptyState:'Ask a question or use the buttons above!',
+    toastVozOn:'🔊 Read-aloud enabled', toastVozOff:'🔇 Read-aloud disabled',
+    errConn:'A connection error occurred. Please check your internet and try again.',
+    errApi:'Could not get a response. Please check your connection and try again.',
+    solNomes:['Tetrahedron','Cube','Octahedron','Icosahedron','Dodecahedron'],
+    eulerLabel:'F−E+V = ',
+    piRun:'π = 3.14159265358979323846264338327950288419716939937510582097… · International Mathematics Day · March 14 · π = 3.14159…',
+  }
+};
+
+function t(key){ return (T[LANG]||T.pt)[key] || T.pt[key] || key; }
+
+// ── Language picker ──
+function escolherIdioma(lang) {
+  LANG = lang;
+  document.getElementById('lang-screen').classList.add('out');
+  setTimeout(() => {
+    document.getElementById('lang-screen').style.display='none';
+    aplicarIdioma();
+  }, 500);
+}
+
+function aplicarIdioma() {
+  // Welcome screen
+  document.querySelector('.expo-pill').textContent = t('pill');
+  document.querySelector('.titulo').innerHTML = t('title1')+'<br><span>'+t('title2')+'</span>';
+  document.querySelector('.subtitulo').textContent = t('subtitle');
+  document.getElementById('speech-bubble').innerHTML = t('bubble');
+  document.querySelector('.expo-hint span:last-child').textContent = t('hint');
+
+  // Quick buttons (welcome)
+  const qbtns = document.querySelectorAll('.btns-grid .qbtn');
+  const keys = ['qbtn1','qbtn2','qbtn3','qbtn4','qbtn5','qbtn6'];
+  qbtns.forEach((b,i) => { if(keys[i]) b.innerHTML = `<span class="ico">${b.querySelector('.ico').textContent}</span>${t(keys[i]).replace(/^[^\s]+\s/,'')}`; });
+
+  // Full-width buttons (simulation + challenge)
+  const fullBtns = document.querySelectorAll('.qbtn.full');
+  fullBtns.forEach(b => {
+    if(b.onclick && b.onclick.toString().includes('abrirSimulacao')) {
+      b.innerHTML = `<span class="ico">🔵</span>${LANG==='en'?'π Simulation — drag and discover!':'Simulação do π — arrasta e descobre!'}`;
+    }
+    if(b.onclick && b.onclick.toString().includes('mostrarDesafio')) {
+      b.innerHTML = `<span class="ico">🧩</span>${t('qbtn7').replace(/^[^\s]+\s/,'')}`;
+    }
+  });
+
+  // Start button
+  document.querySelector('.btn-comecar').textContent = t('btnStart');
+  const fbBtn=document.getElementById('feedback-btn');
+  if(fbBtn){fbBtn.href=t('feedbackUrl');document.getElementById('feedback-label').textContent=t('feedbackLabel');}
+
+  // Chat header status
+  document.getElementById('status-txt').textContent = t('statusReady');
+
+  // Sections bar
+  const stags = document.querySelectorAll('.secs .stag');
+  const secKeys = ['hdrSolidos','secExpo','secSolidos','secPlanif','secPi','secPadroes','secOrigami','secPlato','secEsperanca'];
+  // rebuild onclick queries in English if needed
+  if(LANG==='en') {
+    const secQueries = [
+      ()=>abrirSolidos(),
+      "Tell me about the whole exhibition: what's on the table, on the walls and on the ceiling.",
+      "Explain the five Platonic solids and their properties.",
+      "Explain what a net of a solid is and how it works.",
+      "Explain the number pi, its value and where it appears in everyday life.",
+      "Explain the patterns and isometries on the walls: translation, rotation and reflection.",
+      "Explain the connection between origami doves and mathematics.",
+      "Who was Plato and how is he connected to geometric solids?",
+      "What does 'Mathematics gives me hope' mean? What do we find inside the solids?"
+    ];
+    const secLabels = [t('hdrSolidos'),t('secExpo'),t('secSolidos'),t('secPlanif'),t('secPi'),t('secPadroes'),t('secOrigami'),t('secPlato'),t('secEsperanca')];
+    stags.forEach((s,i) => {
+      s.textContent = secLabels[i] || s.textContent;
+      if(i===0) s.onclick=()=>abrirSolidos();
+      else if(typeof secQueries[i]==='string') s.onclick=()=>secQuery(secQueries[i]);
+    });
+  }
+
+  // Suggestions
+  const sugs = document.querySelectorAll('.sugs .sug');
+  const sugKeys = ['sug1','sug2','sug3','sug4','sug5','sug6'];
+  sugs.forEach((s,i) => {
+    if(sugKeys[i]){
+      s.textContent = t(sugKeys[i]);
+      const q = t(sugKeys[i]);
+      s.onclick = ()=>enviarSug(q);
+    }
+  });
+
+  // Input placeholder
+  document.getElementById('tinput').placeholder = t('inputPlaceholder');
+
+  // Header buttons (sim + challenge)
+  document.querySelectorAll('.hdr-btn').forEach(b => {
+    if(b.onclick && b.onclick.toString().includes('abrirSimulacao')) b.textContent = t('simBtn');
+    if(b.onclick && b.onclick.toString().includes('mostrarDesafio')) b.textContent = t('hdrDesafio');
+  });
+
+  // Solids overlay texts
+  document.querySelector('.sol-titulo').textContent = t('solTitulo');
+  document.querySelector('.sol-sub').textContent = t('solSub');
+  document.querySelector('.sol-close').textContent = t('solFechar');
+  document.getElementById('tab-3d').textContent = t('tab3d');
+  document.getElementById('tab-net').textContent = t('tabNet');
+  document.getElementById('hint-drag').textContent = t('hintDrag');
+  document.querySelector('.sol-stat:nth-child(1) .sl').textContent = t('slFaces');
+  document.querySelector('.sol-stat:nth-child(2) .sl').textContent = t('slArestas');
+  document.querySelector('.sol-stat:nth-child(3) .sl').textContent = t('slVertices');
+  document.querySelector('.sol-stat:nth-child(4) .sl').textContent = t('slPoligono');
+
+  // Solids selector button names
+  const solBtns = document.querySelectorAll('.sol-btn');
+  const solNames = t('solNomes');
+  solBtns.forEach((b,i) => {
+    if(solNames[i]){
+      const ico = b.querySelector('.sol-ico').outerHTML;
+      const elem = b.querySelector('.sol-elem').outerHTML;
+      b.innerHTML = ico + solNames[i] + elem;
+    }
+  });
+
+  // Simulation overlay
+  document.querySelector('.sim-titulo').textContent = t('simTitulo');
+  document.querySelector('.sim-sub').textContent = t('simSub');
+  document.querySelector('.sim-close').textContent = t('simFechar');
+  document.querySelector('#sv-r').closest('.sim-card').querySelector('.sim-lbl').textContent = t('svR');
+  document.querySelector('#sv-d').closest('.sim-card').querySelector('.sim-lbl').textContent = t('svD');
+  document.querySelector('#sv-c').closest('.sim-card').querySelector('.sim-lbl').textContent = t('svC');
+  document.querySelector('#sv-pi').closest('.sim-card').querySelector('.sim-lbl').textContent = t('svPi');
+  document.querySelector('.sim-history-title').textContent = t('simHistTitle');
+  document.getElementById('sim-insight').textContent = t('simInsight0');
+  document.querySelector('.sim-hint').textContent = t('simHint');
+
+  // Challenge badge
+  document.querySelector('.dbadge').textContent = t('dBadge');
+  document.querySelector('.dbtn-c').textContent = t('dFechar');
+  document.querySelector('.dbtn-n').textContent = t('dNext');
+
+  // Empty state
+  const emptyEl = document.querySelector('#msgs p');
+  if(emptyEl) emptyEl.textContent = t('emptyState');
+
+  // Pi strip
+  document.querySelector('.pi-run').textContent = t('piRun');
+  _updateLangButtons();
+
+  // Welcome quick buttons - rebuild properly
+  const qbtnsAll = document.querySelectorAll('.btns-grid .qbtn:not(.full)');
+  const qData = [
+    {ico:'👁️', key:'qbtn1', query: LANG==='en'?"What am I looking at in this exhibition? Explain what is on the table, walls and ceiling.":"O que estou a ver nesta exposição? Explica-me o que há na mesa, nas paredes e no tecto."},
+    {ico:'🔷', key:'qbtn2', fn:'abrirSolidos()'},
+    {ico:'π',  key:'qbtn3', query: LANG==='en'?"What is the number pi and why is it celebrated on March 14?":"O que é o número pi e porque é celebrado a 14 de março?"},
+    {ico:'🕊️', key:'qbtn4', query: LANG==='en'?"Why are there origami doves in the exhibition? What do they have to do with mathematics?":"Porque é que há pombas na exposição? O que têm a ver com matemática?"},
+    {ico:'📖', key:'qbtn5', query: LANG==='en'?"How do I explore the solids on the table? What do I need to do?":"Como é que eu exploro os sólidos da mesa? O que preciso de fazer?"},
+    {ico:'🔁', key:'qbtn6', query: LANG==='en'?"What are the patterns and isometries on the walls?":"O que são os padrões e isometrias que estão expostos nas paredes?"},
+  ];
+  qbtnsAll.forEach((b,i) => {
+    if(!qData[i]) return;
+    const label = t(qData[i].key).replace(/^[\p{Emoji}\uFE0F\u20E3]+\s*/u,'');
+    b.innerHTML = `<span class="ico">${qData[i].ico}</span>${label}`;
+    if(qData[i].fn) b.onclick = new Function(qData[i].fn);
+    else b.onclick = ()=>iniciarChat(qData[i].query);
+  });
+
+  // Update SYSTEM prompt based on language
+  // (handled in enviarMensagem by checking LANG)
+}
+
+// Override getSystemPrompt to return language-appropriate prompt
+function getSystemPrompt() {
+  return LANG === 'en' ? SYSTEM_EN : SYSTEM;
+}
+
+// Also update sim insight messages in simulation
+const _origUpdateSimInfo = typeof updateSimInfo !== 'undefined' ? updateSimInfo : null;
+
+
+</script>
+</body>
+</html>
